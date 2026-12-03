@@ -28,9 +28,16 @@ Flight-critical stabilization, geofencing, battery/link failsafes, return home a
 
 ## Implemented software
 
-The default-branch implementation is a small Python SITL package: configuration validation with loopback-only listener guards, an arm/takeoff/airborne-check/loiter/land smoke mission with telemetry gates, unit tests and lint/compile/unit CI. Platform perception, ROS 2 integration, mission management and real-aircraft autonomy remain planned.
+The default branch holds Python code that runs only against simulation and unit tests, with lint/compile/unit CI:
 
-Successful headless X500 simulation runs from [PR #6](https://github.com/travtrego/Wildlife-Drone-Program/pull/6) are recorded in [`docs/SITL_VALIDATION_2026-09-03.md`](docs/SITL_VALIDATION_2026-09-03.md). This is simulation evidence only, not hardware or real-flight validation. [Validation evidence](docs/VALIDATION.md) records the exact revision and limits.
+- `simulation/mavsdk/`: loopback-only SITL scripts (smoke mission, X500 waypoint upload and monitored waypoint flight, Coyote R6 delegation watch and ground sender).
+- `x500/flight/`: the multirotor flight layer (mission upload with read-back, preflight gate, PX4-limit check, mission monitor, return/landing watch).
+- `coyote/autonomy/` and `coyote/ground/`: the R6 operator-delegation chain (telemetry, delegation, action gate, grant command and reply, ground alerts).
+- `coyote/model/`: the mass/endurance screening model; `coyote/perception/`: a candidate sighting record with human-review rules.
+
+Most of it is unit-tested only; what has run in SITL is listed in [validation evidence](docs/VALIDATION.md). Perception models, ROS 2 integration and real-aircraft autonomy remain planned.
+
+Simulation sessions are recorded in `docs/SITL_VALIDATION_*.md` (September 3, November 1 and November 8, 2026). This is simulation evidence only, not hardware or real-flight validation. [Validation evidence](docs/VALIDATION.md) records the exact revision and limits.
 
 ## Development
 
