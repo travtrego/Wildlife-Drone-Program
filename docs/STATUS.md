@@ -1,19 +1,20 @@
 # Program status
 
-Last reconciled: **2026-10-18** after PRs #6, #7 and #8 merged. This page is a dated status snapshot; issue and PR state can change.
+Last reconciled: **2026-12-03** against main `8035eb4` (PRs through #39). This page is a dated status snapshot; issue and PR state can change.
 
 | Workstream | Established evidence | Next gate | Tracker |
 |---|---|---|---|
 | X500 hardware | Stock hardware baseline and staged plan; no completed hardware acceptance record in this repo | Inventory, assembly, props-off avionics, then repeatable manual/reference flights and logs | [#1](https://github.com/travtrego/Wildlife-Drone-Program/issues/1) |
+| X500 flight layer (SITL) | Waypoint upload/read-back and the monitored waypoint flight passed one nominal headless SITL run ([2026-11-01](SITL_VALIDATION_2026-11-01.md)); monitor failure endings ran once (afternoon record). PX4-limit check, return/landing watch, mission trace and fault injection are unit-tested only | Laptop SITL session over the [checklist](../simulation/mavsdk/SITL_SESSION_CHECKLIST.md) Part A, recorded | [#4](https://github.com/travtrego/Wildlife-Drone-Program/issues/4) |
 | Fighter hardware | Candidate 4+1 architecture; measurements not recorded | Exact revision, bare mass, mounts, prop/bay clearances and CG before propulsion freeze | [#2](https://github.com/travtrego/Wildlife-Drone-Program/issues/2) |
-| Coyote | Requirements, owner decisions of 2026-10-18, candidate architecture and preliminary feasibility study (pre-decision configuration) | **Procurement HOLD:** revision-specific geometry, full installed mass/CG, optics, power/current and endurance evidence | [#3](https://github.com/travtrego/Wildlife-Drone-Program/issues/3) |
-| Python/SITL | PRs #5 and #6 merged: loopback-only listener, telemetry gates, recorded headless X500 SITL runs and CI | Second independently provisioned machine still unproven | [#4](https://github.com/travtrego/Wildlife-Drone-Program/issues/4), [#6](https://github.com/travtrego/Wildlife-Drone-Program/pull/6) |
-| Coyote companion action gate | PR #8 merged: unit-tested request gate (no MAVSDK wiring) | MAVSDK adapter with ground-station delegation (R6), then SITL fault tests | [#8](https://github.com/travtrego/Wildlife-Drone-Program/pull/8) |
-| Perception / ROS 2 / shared mission system | Architecture and planned modules only | Reproducible basic simulation path before adding integration | [Architecture](ARCHITECTURE.md) |
+| Coyote | Requirements and owner decisions through 2026-11-08 in [DECISIONS.md](../coyote/DECISIONS.md); candidate architecture; preliminary feasibility study (pre-decision configuration) and a screening [endurance model](../coyote/model/README.md) (X8 G2 power curve not yet transcribed) | **Procurement HOLD:** revision-specific geometry, full installed mass/CG, optics, power/current and endurance evidence (gates G1–G6) | [#3](https://github.com/travtrego/Wildlife-Drone-Program/issues/3) |
+| Coyote R6 delegation (companion) | Telemetry, delegation, action gate, grant command/reply and ground alerts unit-tested. SITL observations 2026-11-08: grant/revoke/refusal loop on the ground via a second plain-MAVLink link (PX4 SIH), and one grant held in a 3 m Gazebo hover revoked with the alert on LAND ([records](VALIDATION.md)) | SITL revocation on RTL in the air, pilot takeover in the air and link loss; QGroundControl alert display | [Autonomy README](../coyote/autonomy/README.md) |
+| Coyote perception | [Plan](../coyote/PERCEPTION_PLAN.md) and a candidate sighting record with human-review rules, unit-tested only; no model, dataset or survey imagery | First survey imagery: are identifying marks readable at a non-disturbing distance? Sighting storage (owner decision pending merge in [#40](https://github.com/travtrego/Wildlife-Drone-Program/pull/40)) | [Perception README](../coyote/perception/README.md) |
+| ROS 2 / shared mission system | Architecture and planned modules only; nothing promoted to `shared/` beyond SITL configuration helpers | Shared-code rule in [architecture](ARCHITECTURE.md) | [Architecture](ARCHITECTURE.md) |
 
 ## What the simulation result establishes
 
-Three successful headless X500 SITL runs are recorded from PR #6 (now merged), including a clean checkout/new virtual environment on the same laptop. This is not hardware, real flight or a second fresh-machine reproduction. See [validation evidence](VALIDATION.md).
+The SITL records (September 3, November 1 and November 8) are simulation observations on one laptop and one cloud session, not hardware, real flight or a second fresh-machine reproduction. See [validation evidence](VALIDATION.md) for each record's revision and limits.
 
 ## Coyote decisions awaiting evidence or owner choice
 
