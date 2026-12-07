@@ -30,6 +30,8 @@ The X500 is the program's reference and learning aircraft. Keep the ARF propulsi
 ## Flight-test rule
 No autonomy feature advances to the next stage until the previous stage has a reproducible test procedure and logged pass criteria.
 
+Preparation for stages 2–4 (props-off bench checks, the PX4 parameters the flight layer reads or relies on, and which flight-log values fill the real-X500 profile): [X500 bench and first-flight preparation](../docs/X500_BENCH_AND_FIRST_FLIGHT.md). Plan only; nothing on it has been done.
+
 ## Software — unit-test stage only
 
 [`flight/waypoint_mission.py`](flight/waypoint_mission.py) is the first piece of the multirotor flight layer: it refuses (never clips) waypoint lists outside advisory limits, converts north/east/altitude-above-home waypoints to global items, and verifies a mission by uploading it, downloading it back from PX4 and comparing count, order, position, altitude, speed and fly-through for every item. It never arms, starts a mission or commands flight. The code is aircraft-agnostic; X500 numbers live in [`flight/settings.py`](flight/settings.py) as **model inputs / SITL development placeholders** (30 m ceiling, 3 m floor, 100 m radius, 5 m/s, 20 waypoints), which must sit inside the PX4 geofence and failsafe parameters. It stays here, not in `shared/`, until SITL evidence exists (shared-code rule).
