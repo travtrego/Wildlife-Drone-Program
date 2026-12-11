@@ -12,6 +12,7 @@ Each kind of fact has one maintained home. Other pages summarize briefly and lin
 | Detailed integration rationale/history | [PLATFORM_MASTER_REPORT.md](../coyote/PLATFORM_MASTER_REPORT.md) | Link current decisions/model; keep historical date/context |
 | External review inputs and dispositions | [Review register](../coyote/reviews/README.md) | Preserve supplied source; record acceptance separately |
 | Software architecture and promotion | [ARCHITECTURE.md](ARCHITECTURE.md), [DEVELOPMENT_WORKFLOW.md](DEVELOPMENT_WORKFLOW.md) | Distinguish planned modules from implemented code |
+| Parameter/vendor research | [docs/research/](research/) | Dated, primary sources, not decisions or recommendations |
 
 README files are navigation and orientation, not parallel BOMs or copies of every decision. Agent instructions describe how to work and point to the requirements; they do not maintain a second requirements list. Issues track execution and discussion; accepted engineering changes must be recorded in the appropriate file.
 
