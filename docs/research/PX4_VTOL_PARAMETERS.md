@@ -2,7 +2,7 @@
 
 Research for Claude's planned read-only limit check (fixed-wing airspeed vs the planner's 18 m/s cruise, turn/loiter radius, roll limit, VT_* transition parameters, geofence and RTL).
 
-All values and meanings are from the official PX4 parameter reference (auto-generated from source) at https://docs.px4.io/main/en/advanced_config/parameter_reference (main branch docs as of 2026-12-11). Defaults are the PX4 defaults shown there. Units are as documented. Anything not from that primary source is labeled unverified. A specific SITL PX4 revision may differ; record the revision in any future SITL validation.
+All values and meanings are from the official PX4 parameter reference (auto-generated from source) at https://docs.px4.io/main/en/advanced_config/parameter_reference (main branch docs as of 2026-12-15) and the safety configuration page at https://docs.px4.io/main/en/config/safety. Defaults are the PX4 defaults shown there. Units are as documented. Anything not from those primary sources is labeled unverified. The recorded SITL sessions in this repo used PX4 revision `6041c961` (see docs/VALIDATION.md); that revision may lack some parameters present on current main (contingency geofence appears in current main docs). A future VTOL SITL must record its exact PX4 revision against these tables.
 
 The planner's model inputs (18 m/s cruise, 30° planning bank, 250 m forward / 200 m back transition) are development placeholders, not measurements. This table does not select values or recommend settings for hardware.
 
@@ -19,7 +19,7 @@ Planner 18 m/s sits between the default TRIM (15) and MAX (20). A read-only chec
 
 ## Turn / loiter radius and roll limit
 
-Turn radius is not a single parameter. PX4 computes loiter from NAV_LOITER_RAD (or mission item radius) and limits bank via FW_R_LIM. Approximate coordinated-turn radius R = V² / (g tan φ) is a planning approximation only (unverified against PX4's NPFG implementation). L1 controller (FW_L1_PERIOD) has been removed; current guidance uses NPFG_PERIOD (seconds).
+Turn radius is not a single parameter. PX4 computes loiter from NAV_LOITER_RAD (or mission item radius) and limits bank via FW_R_LIM. Approximate coordinated-turn radius R = V² / (g tan φ) is a planning approximation only (unverified against PX4's NPFG implementation). L1 controller (FW_L1_PERIOD) has been removed; current guidance uses NPFG_PERIOD (seconds; default 10.0 confirmed on main and v1.16 parameter reference).
 
 | Name | Unit | PX4 default | Meaning | Source URL | Date | PX4 version |
 |---|---|---|---|---|---|---|
@@ -52,9 +52,10 @@ Planner placeholders: 250 m forward / 200 m back. These are distances, not times
 | GF_MAX_HOR_DIST | m | 0.0 | Max horizontal distance from Home; triggers GF_ACTION beyond this. Disabled if 0. | https://docs.px4.io/main/en/advanced_config/parameter_reference | 2026-12-11 | main |
 | GF_MAX_VER_DIST | m | 0.0 | Max vertical distance from Home; disabled if 0. | same | same | same |
 | GF_ACTION | — | 2 | Action on breach: 0=none, 1=warn, 2=Hold/Loiter, 3=RTL, 4=Terminate, 5=Land. | same | same | same |
-| GF_CONT_H_MARGIN | m | 0.0 | Contingency horizontal margin before GF_MAX_HOR_DIST (triggers GF_CONT_ACTION). Disabled if 0. | same | same | same |
+| GF_CONT_H_MARGIN | m | 0.0 | Contingency horizontal margin before GF_MAX_HOR_DIST (triggers GF_CONT_ACTION). Disabled if 0. Available only on boards that check mission path against geofence (not e.g. px4_fmu-v2). | https://docs.px4.io/main/en/advanced_config/parameter_reference and https://docs.px4.io/main/en/config/safety | 2026-12-15 | main |
+| GF_CONT_ACTION | — | 2 | Contingency geofence breach action (milder than emergency): 0=None, 1=Warning, 2=Hold mode, 3=Return mode, 5=Land mode. If emergency also breached, the more severe of this and GF_ACTION is taken. | same | same | same |
 
-Same pattern as the X500 check: refuse if companion advisory limits are looser than an enabled PX4 fence, or if the fence is disabled (0).
+Same pattern as the X500 check: refuse if companion advisory limits are looser than an enabled PX4 fence, or if the fence is disabled (0). When GF_CONT_H_MARGIN > 0, PX4 rejects missions that come too close to the emergency fence (safety page). The current read-only check in fighter_vtol/mission/px4_limits.py does not read GF_CONT_H_MARGIN, so it may accept a plan that PX4 would reject on upload.
 
 ## RTL settings for VTOL
 
@@ -79,4 +80,4 @@ Same concern as X500: a high RTL_RETURN_ALT must stay inside an enabled vertical
 - Sources are the live main docs; a specific SITL PX4 revision may differ. Record the revision in any future SITL validation.
 - Unverified: exact numerical match between planner's spherical projection and PX4 MapProjection, and how MAVSDK vehicle_action maps to PX4 VTOL mission items (needs the first VTOL SITL upload/download observation).
 
-This research is observations from published docs only. No SITL was run in this session (PX4/Gazebo not available in the environment). Updated 2026-12-11 in response to review on PR #46: fixed FW_L1_PERIOD (removed; replaced by NPFG_PERIOD), confirmed GF_CONT_H_MARGIN, added RTL_TYPE, reworded airspeed and loiter notes, pinned date.
+This research is observations from published docs only. No SITL was run in this session (PX4/Gazebo not available in the environment). Updated 2026-12-15 in response to Claude's re-review on PR #46: added GF_CONT_ACTION row and safety-page citation with mission-rejection note, confirmed NPFG_PERIOD default 10 s on main/v1.16, noted contingency availability limits and SITL revision 6041c961, restored handoff quotes.
