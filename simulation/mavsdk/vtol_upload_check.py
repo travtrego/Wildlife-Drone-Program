@@ -24,6 +24,10 @@ a parameter. PASS means PX4 accepted the mission and returned the same items,
 including TAKEOFF / TRANSITION_TO_FW / TRANSITION_TO_MC / LAND, within the
 read-back tolerances. It says nothing about flying the mission.
 
+Battery is intentionally not checked: nothing is armed, and the X500 preflight
+gate (which carries X500 battery placeholders) is not reused, to keep platform
+assumptions separate. Add a Fighter battery gate before any script that arms.
+
 Limits of the endpoint guard: a loopback address does not prove the vehicle is
 simulated. Never bridge a real autopilot, radio or MAVLink router onto this
 port. Adding a real-aircraft connection path is an owner decision and is not

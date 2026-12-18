@@ -138,6 +138,14 @@ cd ~/src/PX4-Autopilot
 HEADLESS=1 make px4_sitl gz_standard_vtol
 ~~~
 
+In terminal 2, record provenance for this part before C1 (needed for any SITL record, even if step 0 was done for Part A):
+
+~~~bash
+git log -1 --oneline                                  # record
+git -C ~/src/PX4-Autopilot rev-parse HEAD             # record
+gz sim --version | head -1                            # record
+~~~
+
 Record `param show VT_TYPE`, `param show FW_AIRSPD_*`, `param show FW_R_LIM`, `param show NAV_LOITER_RAD`, `param show VT_B_DEC_MSS`, `param show GF_*` and `param show RTL_RETURN_ALT` **before** changing anything. Then enable the simulator geofence at the Fighter companion placeholders (1500 m, 120 m). These are **simulator settings**, not values for the Fighter:
 
 ~~~text
