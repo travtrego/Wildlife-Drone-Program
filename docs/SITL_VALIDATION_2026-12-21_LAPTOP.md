@@ -16,7 +16,7 @@ Evidence classes: §1 is **local software checks** (unit tests, lint, compile). 
 | PX4 | `6041c961dd619b08f9a726a4052b1fadf1f98e94` (same build as the September 3 and November records), binary `~/src/PX4-Autopilot/build/px4_sitl_default/bin/px4` |
 | Gazebo / MAVSDK | Gazebo Sim 8.15.0; MAVSDK 3.17.2 |
 | Machine | Owner laptop, WSL2 Ubuntu 24.04 |
-| ULogs, JSON records, console | Kept on the laptop, outside Git. ULog names and SHA-256 are below; JSON record file names and per-file `outcome` values were not handed over |
+| ULogs, JSON records, console | Kept on the laptop, outside Git. ULog names and SHA-256, and JSON record names, outcomes and SHA-256, are below; console output was not handed over |
 
 ## Commands and logs
 
@@ -66,7 +66,29 @@ VTOL used `PX4_SIM_MODEL=gz_standard_vtol`. The A0 pilot trial omitted `-w`, so 
 | C2 | Upload attempt | none recorded | — |
 | C3 | Fresh simulator, idle sender, `commander arm` | `16_48_40.ulg` | `774881f68f668a07269f3db7435d46f3ff8b37a623158ac02d3f0a7e5bfc2849` |
 
-Codex reports checking these checksums after each log was closed, for the main suite. Not handed over: the JSON record file names, each record's `outcome` value, and the console output.
+Codex reports checking these checksums after each log was closed, for the main suite. Not handed over: the console output.
+
+**JSON run records** (`--record-dir`, schema `/2`, written by code `549821b`; manifest from Codex's third handoff, 2026-12-21). `outcome` is the script's own verdict as stored in each file; the files stay on the laptop.
+
+| Label | File | `outcome` | SHA-256 |
+|---|---|---|---|
+| A0 (pilot) | `x500-flight-20261221T163309Z-A0-pass.json` | `pass` | `0397781803619a819e5b453e7d1b93761050602bc85b29630d439c8ba44c76a0` |
+| A0 | `x500-flight-20261221T163440Z-A0-pass.json` | `pass` | `d6488a5026aae43e5e1c73be426461ae396b3ce796290e0cd8d9272dd3a61b6d` |
+| A8 | `x500-flight-20261221T163546Z-A8-injected_fault_path_ok.json` | `injected_fault_path_ok` | `b324ac34a277da41138c0321478a5bbef1492225f849e06362729cee20fe24b6` |
+| A3 | `x500-flight-20261221T163643Z-A3-fail.json` | `fail` | `39a9abfb807f440c184660e3ecabd5830d9f110976f38b9dbb755d57c8750ef0` |
+| A5 | `x500-flight-20261221T163740Z-A5-fail.json` | `fail` | `3c8e0bb188d14c82bbd2c818970045a34a98ed5167e0cfaa4e3a7c889f97976b` |
+| A4 | `x500-flight-20261221T163836Z-A4-fail.json` | `fail` | `ce11e23d1d703ddfb88308274d5f418911dae2a341f2c0046450885eb5586707` |
+| A1 (first) | `x500-flight-20261221T163949Z-A1-refused_preflight.json` | `refused_preflight` | `6c1c1aa58f3623889096dfc20261a17699b28aefd0d6612f328c645f3556bb3d` |
+| A6 | `x500-flight-20261221T164110Z-A6-pass.json` | `pass` | `4927afd350ebf9aca0d6d031434e9444f0603b87e154ccef936cac585bc5baa1` |
+| A7a | `x500-flight-20261221T164241Z-A7a-fail.json` | `fail` | `8899042e45838c10453783daceb869574bdd7bb23a5a5f9a4e553ab38b0d448d` |
+| A7b | `x500-flight-20261221T164356Z-A7b-fail.json` | `fail` | `fe90f080d9a25b00b2053a2131426ae9e4974ebb955a8f46bda9ac547b43bad6` |
+| A1-2 | `x500-flight-20261221T164757Z-A1-2-refused_preflight.json` | `refused_preflight` | `d409b176baa80b3ad5f03f158175c9eb4c4e6093b8fa140766b8a1495cf97477` |
+| A2-2 | `x500-flight-20261221T164813Z-A2-2-refused_preflight.json` | `refused_preflight` | `f0e3932dcfb217d349a44b31578f3e98fe72e7d4994612e48e472376888c8685` |
+
+No JSON record exists for A9 (skipped), the first A2 attempt (no run) or C1–C3 (the VTOL script does not write one). Two outcomes are worth reading carefully:
+- **A1 (first)** is `refused_preflight`: the companion refused correctly even though arming had started the mission PX4 had kept from an earlier run (finding 1). The run is still not a clean A1, because the vehicle was not in the state the row assumes.
+- **A6** is `pass`: by the script's own rules the mission completed, returned, landed and disarmed. The low-battery warning did not change the outcome, which is why the row is recorded as inconclusive for PX4's battery reaction.
+
 
 ## 1. Local software checks
 
@@ -131,7 +153,7 @@ This is the first time the Fighter mission code reached PX4 VTOL SITL, and the u
 ## What this does not establish
 
 - Pilot takeover, PX4's low-battery reaction, the item-stall path (A9 skipped), and QGC behaviour on link loss.
-- Anything checked against the raw files: Claude has not reviewed the JSON records, console output or ULogs; the ULog names and checksums above are as Codex handed them over.
+- Anything checked against the raw files: Claude has not reviewed the JSON records, console output or ULogs; the names, outcomes and checksums above are as Codex handed them over.
 - A second machine, a merged revision (`549821b` is local), or any bench or flight evidence. (A VTOL read-back was shown later the same day; see the addendum.)
 
 ## Addendum: VTOL C2 re-run with the raw upload (#59), same day
