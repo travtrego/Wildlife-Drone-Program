@@ -94,6 +94,28 @@ class _Plan:
 FAKE_MISSION = SimpleNamespace(MissionItem=_Item, MissionPlan=_Plan)
 
 
+@dataclasses.dataclass
+class _RawItem:
+    """Positional fields in MAVSDK 3.x ``mission_raw.MissionItem`` order."""
+
+    seq: int
+    frame: int
+    command: int
+    current: int
+    autocontinue: int
+    param1: float
+    param2: float
+    param3: float
+    param4: float
+    x: int
+    y: int
+    z: float
+    mission_type: int
+
+
+FAKE_MISSION_RAW = SimpleNamespace(MissionItem=_RawItem)
+
+
 def _stream(*values):
     def factory():
         async def generate():
@@ -131,7 +153,9 @@ class FakeDrone:
             in_air=_stream(*in_air),
         )
         self.param = SimpleNamespace(get_param_int=self._get_param, get_param_float=self._get_param)
-        self.mission = SimpleNamespace(upload_mission=self._upload, download_mission=self._download)
+        self.mission_raw = SimpleNamespace(
+            upload_mission=self._upload, download_mission=self._download
+        )
 
     async def connect(self, system_address):
         self.calls.append(f"connect {system_address}")
@@ -144,16 +168,16 @@ class FakeDrone:
             raise RuntimeError("ParamError: WRONG_TYPE or not found")
         return self._params[name]
 
-    async def _upload(self, plan):
+    async def _upload(self, items):
         self.calls.append("upload")
-        self.uploaded = plan
+        self.uploaded = list(items)
 
     async def _download(self):
         self.calls.append("download")
-        items = [dataclasses.replace(item) for item in self.uploaded.mission_items]
+        items = [dataclasses.replace(item) for item in self.uploaded]
         if self._tamper:
             items = self._tamper(items)
-        return _Plan(items)
+        return items
 
     def sent(self) -> list[str]:
         """Calls that change vehicle state (here only an upload is possible)."""
@@ -164,7 +188,9 @@ class FakeDrone:
 def _run(drone, config=CONFIG, area=AREA, lines=None):
     out = lines.append if lines is not None else (lambda _line: None)
     return asyncio.run(
-        run_vtol_upload_check(config, area, drone=drone, mission_module=FAKE_MISSION, out=out)
+        run_vtol_upload_check(
+            config, area, drone=drone, mission_raw_module=FAKE_MISSION_RAW, out=out
+        )
     )
 
 
@@ -172,18 +198,21 @@ def test_pass_uploads_once_reads_back_and_reports_vehicle_actions() -> None:
     drone = FakeDrone()
     lines: list[str] = []
     result = _run(drone, lines=lines)
-    assert result.item_count == len(drone.uploaded.mission_items) == 29
-    actions = [item.vehicle_action.name for item in drone.uploaded.mission_items]
-    assert actions[:2] == ["TAKEOFF", "TRANSITION_TO_FW"]
-    assert actions[-2:] == ["TRANSITION_TO_MC", "LAND"]
-    assert set(actions[2:-2]) == {"NONE"}
+    # 29 planned items -> 31 raw items: each transition is a waypoint + DO_VTOL_TRANSITION.
+    assert result.item_count == len(drone.uploaded) == 31
+    commands = [item.command for item in drone.uploaded]
+    assert commands[:3] == [22, 16, 3000]  # NAV_TAKEOFF, NAV_WAYPOINT, DO_VTOL_TRANSITION
+    assert commands[-3:] == [16, 3000, 21]  # ... NAV_WAYPOINT, DO_VTOL_TRANSITION, NAV_LAND
+    assert set(commands[3:-3]) == {16}
+    assert [item.param1 for item in drone.uploaded if item.command == 3000] == [4.0, 3.0]
+    assert [item.seq for item in drone.uploaded] == list(range(31))
     assert drone.calls[0] == "connect udpin://127.0.0.1:14540"
     assert drone.calls[-2:] == ["upload", "download"]
     assert [c for c in drone.calls if c.startswith("param ")] == [
         f"param {name}" for name in VTOL_PX4_LIMIT_PARAMS
     ]
     assert dict(result.px4_values) == PARAMS
-    assert lines[-1].startswith("PASS: 29 VTOL mission items")
+    assert lines[-1].startswith("PASS: 31 VTOL mission items")
 
 
 @pytest.mark.parametrize(
@@ -267,11 +296,11 @@ def test_parameter_timeout_is_recorded_and_refuses(monkeypatch) -> None:
 
 def test_readback_dropping_a_transition_refuses() -> None:
     def drop_forward_transition(items):
-        items[1].vehicle_action = _VehicleAction.NONE
+        del items[2]  # the DO_VTOL_TRANSITION to fixed-wing
         return items
 
     drone = FakeDrone(tamper=drop_forward_transition)
-    with pytest.raises(VtolReadbackError, match="item 1 vehicle action NONE"):
+    with pytest.raises(VtolReadbackError, match="raw item 2 command 16; planned 3000"):
         _run(drone)
     assert drone.calls[-2:] == ["upload", "download"]
 
@@ -339,7 +368,7 @@ def test_second_state_check_is_immediately_before_upload() -> None:
 
 def test_readback_mismatch_warns_that_the_mission_may_have_changed() -> None:
     def drop(items):
-        items[1].vehicle_action = _VehicleAction.NONE
+        del items[2]
         return items
 
     lines: list[str] = []
@@ -355,7 +384,7 @@ def test_upload_transport_error_warns_that_the_mission_may_have_changed() -> Non
         drone.calls.append("upload")
         raise RuntimeError("MissionError: TIMEOUT")
 
-    drone.mission.upload_mission = broken
+    drone.mission_raw.upload_mission = broken
     lines: list[str] = []
     with pytest.raises(RuntimeError, match="TIMEOUT"):
         _run(drone, lines=lines)

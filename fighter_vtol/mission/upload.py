@@ -228,3 +228,43 @@ async def upload_and_verify_vtol(
     if mismatches:
         raise VtolReadbackError(mismatches)
     return len(specs)
+
+
+async def upload_and_verify_vtol_raw(
+    drone: Any,
+    specs: Sequence[MissionItemSpec],
+    home: HomePosition,
+    mission_raw_module: Any,
+    tolerances: VtolReadbackTolerances | None = None,
+) -> int:
+    """Upload ``specs`` as raw MAVLink items, download them back, raise on any difference.
+
+    Same contract as :func:`upload_and_verify_vtol`, but through MAVSDK's
+    ``MissionRaw`` plugin with items from
+    :func:`fighter_vtol.mission.raw_items.build_raw_items`. Use this one with
+    PX4 builds that validate mission-item params (``6041c961`` does): the
+    ``Mission`` plugin's transition items are rejected there (see
+    ``raw_items``). Returns the number of raw items verified. Never arms,
+    starts the mission or commands flight.
+    """
+
+    from fighter_vtol.mission.raw_items import (
+        build_raw_items,
+        compare_raw_readback,
+        to_mavsdk_raw_items,
+    )
+
+    home.validate()
+    reasons = check_spec_sequence(specs)
+    if reasons:
+        raise VtolUploadRefused(reasons)
+    if not hasattr(mission_raw_module, "MissionItem"):
+        raise VtolUploadRefused(["mission_raw module has no MissionItem"])
+    tol = tolerances or VtolReadbackTolerances()
+    items = build_raw_items(specs)
+    await drone.mission_raw.upload_mission(to_mavsdk_raw_items(items, mission_raw_module))
+    downloaded = list(await drone.mission_raw.download_mission() or [])
+    mismatches = compare_raw_readback(items, downloaded, home, tol.horizontal_m, tol.altitude_m)
+    if mismatches:
+        raise VtolReadbackError(mismatches)
+    return len(items)
