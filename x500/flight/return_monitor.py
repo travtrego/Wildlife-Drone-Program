@@ -174,8 +174,15 @@ class ReturnLandingMonitor:
         self._last_valid_at = now
         state = self._status.state
 
+        # The pilot wins over every other rule, deadlines included.
         if mode in PILOT_CONTROLLED_MODES:
             return self._end(ReturnEndReason.PILOT_TAKEOVER, f"pilot mode {mode}")
+
+        # Then deadlines (audit 2026-12-21): a late RTL acceptance, landing or
+        # disarm is not counted once its time budget has run out.
+        expired = self._deadline_end(now)
+        if expired is not None:
+            return expired
 
         if state is ReturnState.WAITING_FOR_RETURN:
             if not sample.in_air:
@@ -227,6 +234,17 @@ class ReturnLandingMonitor:
                 ReturnEndReason.TELEMETRY_STALE,
                 f"no valid telemetry for {now_s - self._last_valid_at:.1f} s",
             )
+        expired = self._deadline_end(now_s)
+        return expired if expired is not None else self._status
+
+    def _deadline_end(self, now_s: float) -> ReturnStatus | None:
+        """End the watch if a time budget has run out at ``now_s``; else None.
+
+        Measured against the state before any sample at ``now_s`` is applied;
+        a budget that has exactly elapsed (``==``) has not run out.
+        """
+
+        s = self._settings
         elapsed = now_s - self._requested_at
         if self._status.state is ReturnState.WAITING_FOR_RETURN and elapsed > s.accept_timeout_s:
             return self._end(
@@ -247,7 +265,7 @@ class ReturnLandingMonitor:
                 ReturnEndReason.RETURN_TIMEOUT,
                 f"not landed and disarmed within {s.max_return_time_s:.1f} s",
             )
-        return self._status
+        return None
 
     def _end(self, reason: ReturnEndReason, detail: str) -> ReturnStatus:
         self._status = ReturnStatus(ReturnState.ENDED, reason=reason, detail=detail)
