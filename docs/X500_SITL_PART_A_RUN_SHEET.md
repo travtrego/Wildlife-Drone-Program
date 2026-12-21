@@ -118,11 +118,23 @@ param set SIM_BAT_DRAIN 30
 
 Then in terminal 1: `param reset SIM_BAT_MIN_PCT`, `param reset SIM_BAT_DRAIN`, Ctrl+C, and start PX4 again (`HEADLESS=1 make px4_sitl gz_x500`). Re-check the geofence and RTL values (step 1).
 
-## 6. Link loss (A7; restart PX4 afterwards)
+## 6. Link loss (A7a, A7b; restart PX4 after each)
 
-| Step | Terminal 2 | Terminal 1, mid-mission | Expected observation | JSON `outcome` |
-|---|---|---|---|---|
-| 6.1 = **A7** | `... --label A7` | `mavlink stop -u 14580` *(unverified; 14580 is the onboard link PX4 printed on 2026-11-01 and 2026-11-08)* | About 2 s later: `Monitor: ended telemetry_stale`, no follow-up. PX4 continues on its own and may start its data-link-loss reaction; record it. If `mavlink stop` is refused or stops a different link, record the message | `fail` (record if `error`) |
+Two different events, which must not be assumed to end the same way (audit 2026-12-21):
+
+- **Companion telemetry stale while a ground station still sees PX4 (A7a).** The companion's link goes quiet, but PX4 still has a ground station, so PX4's data-link-loss failsafe should **not** trigger. The monitor ends `telemetry_stale` and sends nothing; PX4 is expected to keep flying the uploaded mission on its own (then Hold at the end) with no companion watching. Nothing recovers the vehicle automatically in this case; you do (`commander mode auto:rtl`).
+- **Loss of the last ground station (A7b).** In this SITL setup the flight script's MAVSDK connection is the only ground station when nothing else is connected *(seen 2026-11-01: "Connection to ground station lost" when the script exited)*. Stopping its link is then also PX4's data-link loss, and PX4's own reaction (`NAV_DLL_ACT`) is expected after its delay.
+
+Which link PX4 treats as "the ground station" in each case is *(unverified)*; that is what these two rows observe.
+
+| Step | Before | Terminal 2 | Terminal 1, mid-mission | Expected observation | JSON `outcome` |
+|---|---|---|---|---|---|
+| 6.1 = **A7a** | Terminal 3: `python -m simulation.mavsdk.coyote_ground_sender` (idle ground station on 14550; do not type `g`/`r`), or QGC connected | `... --label A7a` | `mavlink stop -u 14580` *(unverified; 14580 is the onboard link PX4 printed on 2026-11-01 and 2026-11-08)* | About 2 s later: `Monitor: ended telemetry_stale`, no follow-up. Record whether PX4 prints any link-loss or failsafe message (expected: none) and what the vehicle does next (expected: continues the mission). Then `commander mode auto:rtl` and wait for landed and disarmed | `fail` (record if `error`) |
+| 6.2 = **A7b** | Restart PX4; re-check step 1 values; **no** ground sender or QGC | `... --label A7b` | `mavlink stop -u 14580` | About 2 s later: `Monitor: ended telemetry_stale`, no follow-up. PX4 is expected to report losing its ground station and start its data-link-loss reaction after its delay; record the messages, the delay and the reaction | `fail` (record if `error`) |
+
+If `mavlink stop` is refused or stops a different link, record the message and skip the row.
+
+The checklist's single A7 row is A7b here; A7a was added after the 2026-12-21 audit and is not in the checklist yet.
 
 Then Ctrl+C in terminal 1 and restart PX4 if you continue; otherwise go to step 7.
 
@@ -160,7 +172,8 @@ The second line only prints each record's label and outcome so you can compare a
 | A1 | | `refused_preflight` | | | | |
 | A2 | | `refused_preflight` | | | | |
 | A6 | | `refused_preflight` or `fail` | | | | |
-| A7 | | `fail` (`telemetry_stale`) | | | | |
+| A7a | | `fail` (`telemetry_stale`); PX4: no failsafe, mission continues | | | | |
+| A7b | | `fail` (`telemetry_stale`); PX4: data-link-loss reaction | | | | |
 
 Send back: the `sitl_runs/*.json` files, this filled table, and the terminal 1 lines around each event. The JSON record does not contain the PX4/Gazebo versions, the ULog, its checksum or the PX4 console, so R1–R4 and the ULog column are still needed by hand. The result becomes a new dated `docs/SITL_VALIDATION_<date>.md` record, then [VALIDATION.md](VALIDATION.md) and [STATUS.md](STATUS.md) are updated; the raw ULogs and run files stay outside Git.
 

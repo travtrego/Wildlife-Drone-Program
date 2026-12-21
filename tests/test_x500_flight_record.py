@@ -6,6 +6,7 @@ ran; it checks what the record says about runs the fake vehicle produced.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 from datetime import UTC, datetime, timedelta
@@ -277,3 +278,78 @@ def test_real_checkout_revision_is_readable() -> None:
     if revision["error"]:
         pytest.skip(revision["error"])
     assert len(revision["commit"]) >= 40
+
+
+# --- inputs: early failures recorded, checksum of the bytes parsed (audit 2026-12-21)
+
+
+@pytest.mark.parametrize(
+    "content, error_type",
+    [
+        (None, "FileNotFoundError"),  # file missing
+        ("{not json", "JSONDecodeError"),
+        ('{"waypoints": [], "extra": 1}', "ValueError"),
+        (b"\xff\xfe", "UnicodeDecodeError"),
+    ],
+)
+def test_missing_or_malformed_mission_is_recorded_before_flight(
+    tmp_path, content, error_type
+) -> None:
+    mission = tmp_path / "mission.json"
+    if isinstance(content, bytes):
+        mission.write_bytes(content)
+    elif content is not None:
+        mission.write_text(content, encoding="utf-8")
+    with pytest.raises(Exception) as raised:
+        run_main(tmp_path, extra=["--mission", str(mission), "--label", "A0"], flight=_must_not_fly)
+    assert type(raised.value).__name__ == error_type
+    record = only_record(tmp_path)
+    assert record["outcome"] == "error"
+    assert record["error"]["type"] == error_type
+    assert record["label"] == "A0"
+    assert record["mission"]["waypoints"] is None
+    assert record["companion_settings"]["monitor"] is None
+    if content is None:
+        assert record["mission"]["sha256"] is None
+    else:
+        raw = content if isinstance(content, bytes) else content.encode("utf-8")
+        assert record["mission"]["sha256"] == hashlib.sha256(raw).hexdigest()
+
+
+def test_malformed_config_is_recorded_before_flight(tmp_path) -> None:
+    config = tmp_path / "config.json"
+    config.write_text('{"system_address": "udpin://127.0.0.1:14540", "bogus": 1}', "utf-8")
+    with pytest.raises(TypeError):
+        run_main(tmp_path, extra=["--config", str(config)], flight=_must_not_fly)
+    record = only_record(tmp_path)
+    assert record["outcome"] == "error" and record["error"]["type"] == "TypeError"
+    assert record["config"] is None and record["mission"]["sha256"] is None
+
+
+def test_refused_fault_injection_budget_is_recorded(tmp_path) -> None:
+    with pytest.raises(SystemExit, match="Refused fault-injection budget"):
+        run_main(tmp_path, extra=["--inject-item-budget-s", "100000"], flight=_must_not_fly)
+    record = only_record(tmp_path)
+    assert record["outcome"] == "error" and record["error"]["type"] == "ValueError"
+    assert record["sitl_fault_injection"] is True
+
+
+@pytest.mark.parametrize("action", ["change", "delete"])
+def test_checksum_is_of_the_bytes_parsed_even_if_file_changes(tmp_path, action) -> None:
+    mission = tmp_path / "mission.json"
+    original = SQUARE_FILE.read_bytes()
+    mission.write_bytes(original)
+    inner = fake_flight(FakeVehicle())
+
+    async def flight(*args, **kwargs):
+        if action == "change":
+            mission.write_text('{"waypoints": []}', encoding="utf-8")
+        else:
+            mission.unlink()
+        return await inner(*args, **kwargs)
+
+    run_main(tmp_path, extra=["--mission", str(mission)], flight=flight)
+    record = only_record(tmp_path)
+    assert record["outcome"] == "pass"
+    assert record["mission"]["sha256"] == hashlib.sha256(original).hexdigest()
+    assert len(record["mission"]["waypoints"]) == 5
