@@ -132,4 +132,33 @@ This is the first time the Fighter mission code reached PX4 VTOL SITL, and the u
 
 - Pilot takeover, PX4's low-battery reaction, the item-stall path (A9 skipped), and QGC behaviour on link loss.
 - Anything checked against the raw files: Claude has not reviewed the JSON records, console output or ULogs; the ULog names and checksums above are as Codex handed them over.
-- A second machine, a merged revision (`549821b` is local), any VTOL read-back, or any bench or flight evidence.
+- A second machine, a merged revision (`549821b` is local), or any bench or flight evidence. (A VTOL read-back was shown later the same day; see the addendum.)
+
+## Addendum: VTOL C2 re-run with the raw upload (#59), same day
+
+Codex re-ran checklist row C2 on the laptop after the `INVALID_ARGUMENT` diagnosis, using #59's raw-MAVLink upload. Transcribed from its handoff; the ULog stays on the laptop.
+
+| Item | Value |
+|---|---|
+| Code | #59 head `fa83ccca5446e6b765c5fdc72641f966f2c67a8d`; ruff and compileall passed, 1068 pytest tests passed |
+| PX4 / Gazebo | `6041c961dd619b08f9a726a4052b1fadf1f98e94`, fresh `gz_standard_vtol`; Gazebo Sim 8.15.0 |
+| Isolation | Loopback-only WSL network namespace, as for the morning runs |
+| Command | `"$PROJECT_PYTHON" -u -m simulation.mavsdk.vtol_upload_check` (simulator geofence `GF_MAX_HOR_DIST` 1500, `GF_MAX_VER_DIST` 120, `GF_ACTION` 3) |
+| ULog | `log/2026-12-21/19_25_50.ulg`, SHA-256 `de15f7f00882851fd1d76c4d55fc94a477adcd6cfba74905fc0af7262ba1013c` |
+| Exit | The script exited on its own with status 0. The mission was never armed or started |
+
+Script output, verbatim:
+
+~~~text
+Connecting to PX4 SITL at udpin://127.0.0.1:14540 ...
+Home 47.3979707, 8.5461646
+PX4 parameters read (read-only): {"FW_AIRSPD_MAX": 20.0, "FW_AIRSPD_MIN": 10.0, "FW_AIRSPD_TRIM": 15.0, "FW_R_LIM": 50.0, "GF_ACTION": 3, "GF_MAX_HOR_DIST": 1500.0, "GF_MAX_VER_DIST": 120.0, "NAV_LOITER_RAD": 80.0, "RTL_RETURN_ALT": 60.0, "VT_B_DEC_MSS": 2.0, "VT_TYPE": 2}
+Disarmed and on the ground (re-checked); uploading ...
+PASS: 31 VTOL mission items (raw MAVLink) uploaded and read back unchanged, including both transitions (mission not started).
+~~~
+
+PX4 console from client launch until 10 s after it exited: `INFO [mavlink] partner IP: 127.0.0.1`, `INFO [commander] Ready for takeoff!`, `INFO [tone_alarm] notify positive`. **No mission or feasibility warning appeared.**
+
+**What this establishes.** With PX4 `6041c961`, one `gz_standard_vtol` session accepted the 31 raw items #59 builds. That includes both `DO_VTOL_TRANSITION` items carrying only the target state, plus plain `NAV_TAKEOFF` and `NAV_LAND`. PX4 returned every compared field unchanged: count, order, command, frame, position, altitude, hold time and transition state. This supports the source-review diagnosis that the morning's `INVALID_ARGUMENT` came from MAVSDK's `Mission` plugin putting coordinates on the transition items. It also answers the open question about `NAV_TAKEOFF`/`NAV_LAND` on a VTOL for this window: PX4 printed no warning.
+
+**What it does not establish.** That PX4 would fly the mission as planned: nothing was armed, no transition was executed, and no params beyond those compared were checked. It also says nothing about a second machine or PX4 build, or about the real Fighter airframe. Every Fighter number is still a placeholder (issue #2).
