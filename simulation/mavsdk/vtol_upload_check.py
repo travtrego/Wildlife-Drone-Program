@@ -15,10 +15,13 @@ What it does, in order, stopping at the first refusal:
 5. Reads the PX4 parameters in ``VTOL_PX4_LIMIT_PARAMS`` once each (read-only)
    and refuses when the plan contradicts them
    (``fighter_vtol.mission.px4_limits``).
-6. Builds global mission items from PX4 home, checks again that PX4 reports
-   disarmed and on the ground immediately before the upload, uploads, downloads
-   the mission back and refuses on any difference in count, order, position,
-   altitude, fly-through flag or vehicle action (``fighter_vtol.mission.upload``).
+6. Builds global mission items from PX4 home (re-checked against the same
+   planner limits), checks again that PX4 reports disarmed and on the ground
+   immediately before the upload, uploads them as raw MAVLink items through
+   MAVSDK ``MissionRaw`` (``fighter_vtol.mission.raw_items``; the ``Mission``
+   plugin's transition items were rejected by PX4 on 2026-12-21), downloads the
+   mission back and refuses on any difference in count, order, command, frame,
+   position, altitude, hold time or transition state (``fighter_vtol.mission.upload``).
    The second state check narrows the window but is **not atomic**: PX4 could
    still arm between that check and the upload. After an upload has started,
    any failure says so: the simulator's stored mission may already have been
@@ -71,7 +74,7 @@ from fighter_vtol.mission.survey_plan import (
 from fighter_vtol.mission.upload import (
     VtolReadbackError,
     VtolUploadRefused,
-    upload_and_verify_vtol,
+    upload_and_verify_vtol_raw,
 )
 from shared.autonomy.sitl import SitlMissionConfig, load_sitl_config
 from simulation.mavsdk.smoke_mission import _wait_for_connection, _wait_for_health
@@ -195,12 +198,12 @@ async def run_vtol_upload_check(
     limits: SurveyLimits | None = None,
     *,
     drone: Any | None = None,
-    mission_module: Any | None = None,
+    mission_raw_module: Any | None = None,
     out: Callable[[str], None] = print,
 ) -> VtolUploadCheckResult:
     """Run steps 1-6 of the module docstring; raise on the first refusal.
 
-    ``drone`` and ``mission_module`` are for tests. When omitted, MAVSDK is
+    ``drone`` and ``mission_raw_module`` are for tests. When omitted, MAVSDK is
     imported here (so unit tests do not need it) and a new ``System`` is used.
     """
 
@@ -209,12 +212,12 @@ async def run_vtol_upload_check(
     limits = limits or SurveyLimits()
     plan = plan_survey(area, model, limits)  # SurveyPlanError before any connection
 
-    if drone is None or mission_module is None:
+    if drone is None or mission_raw_module is None:
         from mavsdk import System
-        from mavsdk import mission as mavsdk_mission
+        from mavsdk import mission_raw as mavsdk_mission_raw
 
         drone = drone or System()
-        mission_module = mission_module or mavsdk_mission
+        mission_raw_module = mission_raw_module or mavsdk_mission_raw
 
     out(f"Connecting to PX4 SITL at {config.system_address} ...")
     await drone.connect(system_address=config.system_address)
@@ -228,21 +231,21 @@ async def run_vtol_upload_check(
     report: VtolPx4LimitReport = require_vtol_px4_limits_consistent(values, plan, model, limits)
     out("PX4 parameters read (read-only): " + json.dumps(dict(report.values), sort_keys=True))
 
-    specs = build_mission_items(plan, home)  # pass `limits` once PR #54 is on main
+    specs = build_mission_items(plan, home, limits)
     # Again immediately before the upload (audit 2026-12-21): the first check
     # came before the parameter reads. Narrows the window; not atomic.
     await require_disarmed_on_ground(drone, config.health_timeout_s)
     out("Disarmed and on the ground (re-checked); uploading ...")
     try:
-        count = await upload_and_verify_vtol(drone, specs, home, mission_module)
+        count = await upload_and_verify_vtol_raw(drone, specs, home, mission_raw_module)
     except VtolUploadRefused:
         raise  # refused before anything was sent
     except BaseException:
         out(MISSION_MAY_HAVE_CHANGED)
         raise
     out(
-        f"PASS: {count} VTOL mission items uploaded and read back unchanged, including "
-        f"vehicle actions (mission not started)."
+        f"PASS: {count} VTOL mission items (raw MAVLink) uploaded and read back unchanged, "
+        f"including both transitions (mission not started)."
     )
     return VtolUploadCheckResult(home=home, item_count=count, px4_values=dict(report.values))
 
