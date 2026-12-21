@@ -1,6 +1,6 @@
 # Coyote requirements and decisions
 
-Maintained design record. Reconciled **2026-10-17** from the October 15 baseline and supplied desk review; **owner decisions of 2026-10-18** applied below (see decision history).
+Maintained design record. Reconciled **2026-10-17** from the October 15 baseline and supplied desk review; **owner decisions of 2026-10-18** and **2026-12-20** (Coyote-1700 frame) applied below (see decision history).
 
 ## Established requirements
 
@@ -23,14 +23,14 @@ Installed mass and drag apply even when a sensor is off. Average power/heat depe
 
 | Item | Current engineering baseline | Status |
 |---|---|---|
-| Frame | EFT E616P | Owner-selected candidate; revision/fit/performance unverified |
+| Frame | Coyote-1700 custom carbon hex: 1700 mm wheelbase, 40×36 mm folding arms, 3 mm carbon center plates, payload rails; design record [frame/README.md](frame/README.md), ledger [frame/parts.csv](frame/parts.csv) | Owner-adopted 2026-12-20 in place of the EFT E616P. Design estimate only: not CAD-final, fit-checked, weighed or load-tested. Only the measurement joint and tube are released for purchase |
 | RGB stills | Sony ILX-LR1 + FE 85mm F1.8 on Gremsy Pixy LR | Owner-selected 2026-10-18 (P1); fit, balance, interfaces and installation unverified |
 | Zoom / thermal / rangefinder | SIYI ZT30-class integrated gimbal | Owner-selected 2026-10-18 (P1); also provides the permanent thermal capability. Optical/thermal performance for coyote ID unverified |
 | Thermal (dedicated) | FLIR Boson+ 640-class | Dropped 2026-10-18; integrated ZT30-class thermal used instead (no radiometric data requirement) |
-| Depth / LiDAR | OAK-D Pro W / Hesai JT128-class | Baseline/candidate; placement, blind zones and calibration open |
+| Depth / LiDAR | OAK-D Pro W / Hesai JT128 | OAK-D on the front bumper, 15° down. JT128 owner-selected 2026-12-20, mounted inverted under the rear plate (Option B). Blind zones, occlusion by legs and gimbals, and calibration open |
 | Compute / autopilot / navigation | Orin NX 16GB / Pixhawk 6X / F9P classes | Exact assemblies and interfaces open |
 | Communications | Broadband IP and independent pilot/telemetry link | Architecture selected; radios and failover open |
-| Propulsion / battery | Six Hobbywing X8 G2 units; 12S packs meeting R10 | X8 G2 adopted as model input 2026-10-18 (P2), pending clamp fit on the exact E616P arm; pack unselected |
+| Propulsion / battery | Six Hobbywing X8 G2 D40 units (3 CW, 3 CCW); 12S packs meeting R10 | X8 G2 adopted as model input 2026-10-18 (P2). D40 version on 40 mm arms chosen with the Coyote-1700 frame 2026-12-20; clamp fit on the purchased tube unverified. Model still uses the original X8 power curve. Pack unselected |
 
 The former T7 + original SEL70200G arrangement is superseded by the P1 split setup; original SEL70200G and extending SEL70200G2 must still not be silently interchanged if it is revisited. Component masses and sources belong in [bom.csv](bom.csv).
 
@@ -38,16 +38,18 @@ The former T7 + original SEL70200G arrangement is superseded by the P1 split set
 
 | Gate | Required proof |
 |---|---|
-| G1 — geometry | Exact E616P revision/kit inventory and drawing; usable bay, arms, battery tray, landing and gimbal clearances |
+| G1 — geometry | Coyote-1700: measured fold joint and arm tube, Hobbywing X8 G2 D40 drawing, dimensioned CAD, and an assembled plywood/ABS fit-check showing bay, arm, battery sled, landing and gimbal clearances (test T1 in the frame record) |
 | G2 — imaging | Sony/85mm/Pixy LR balance and full-axis sweep; ZT30-class gimbal mounting, power and data; resolution of identifying marks at stand-off distance (owner skipped the pre-purchase target test on 2026-10-18; see risk below) |
 | G3 — permanent layout | Full mounts, CG envelope, rotor/FOV occlusion, vibration, weather protection and maintainability |
-| G4 — propulsion/power | Exact thrust/current curves and continuous/peak/thermal limits; clamp fit; protected rails; battery sag/BMS/connector and reserve |
+| G4 — propulsion/power | Exact X8 G2 thrust/current curves and continuous/peak/thermal limits; D40 clamp fit on the purchased tube; arm proof, twist and tap tests (T2–T4); protected rails; battery sag/BMS/connector and reserve |
 | G5 — sensing/data | Thermal SKU/FOV/pointing; timebase, calibration, interfaces, throughput, recording and cooling |
 | G6 — operations | Feasible useful duration, applicable operating pathway, site/wildlife constraints, pilot control and progressively qualified tests |
 
-See [feasibility](ENGINEERING_FEASIBILITY.md) for screening calculations. Current modeled configurations do not demonstrate the endurance target under the study's proposed weight boundary. This is not a proof that all possible permanent-suite designs fail.
+See [feasibility](ENGINEERING_FEASIBILITY.md) for the original screening calculations (E616P era). With the Coyote-1700 scenario, the repo model's conservative profile puts the Neo 33Ah and 36Ah packs above the R5 20-minute line and under the R9 limit ([model/README.md](model/README.md)). That is a hover-only screening estimate on the original X8 curve, not demonstrated endurance.
 
-## Conflicting specifications — unresolved
+## Conflicting specifications
+
+**Historical (E616P, superseded 2026-12-20).** The E616P is no longer the frame baseline, so this conflict no longer blocks G1. Kept for the record:
 
 The October 15 sources quote E616P wheelbase around 1644/1648mm and inconsistent overall envelopes: approximately 2429×1733×599mm, 2429×2429×599mm and 1738×1517×652mm. These are conflicting historical listing claims, not interchangeable CAD dimensions. Kit inclusions and whether measurements include propellers remain unresolved. Obtain a dated exact-revision drawing before using any envelope for fit.
 
@@ -82,5 +84,6 @@ The owner confirmed on 2026-10-18 that the goal is a population database of indi
 - November 6 (owner, Travis): shared flight layer refuses a mission while the PX4 geofence is disabled (`GF_MAX_HOR_DIST`/`GF_MAX_VER_DIST` = 0) or `GF_ACTION` is not Hold, Return or Land (PR #30). R6 grant command: a ground-side script/app increments the grant sequence on each send, keeping the new-command-only replay rule; a fixed QGroundControl button is not used (PR #29). Real-aircraft geofence values and whether Terminate is acceptable stay open.
 - November 8 (owner, Travis): Coyote will use machine learning and computer vision to help identify individual coyotes; plan in [PERCEPTION_PLAN.md](PERCEPTION_PLAN.md). R4 unchanged: identification stays human-confirmed.
 - November 8 (owner, Travis): the Jetson receives the R6 grant command on a separate plain-MAVLink listener alongside MAVSDK (after PX4 SIH SITL showed MAVSDK's subscription drops the forwarded command). How the real Pixhawk-to-Jetson second link or router is built stays open.
+- December 20 (owner, Travis): (1) the custom **Coyote-1700** frame replaces the EFT E616P as the frame baseline ([frame/README.md](frame/README.md)); (2) LiDAR is the **Hesai JT128, Option B**, inverted under the rear; (3) **folding arms**; (4) one RJX3763 fold joint and one 40×36×1000 mm arm tube may be bought now to measure, as the only exception to the procurement hold; (5) assembly must be **mistake-proof** for a builder with little hands-on experience ([frame/ASSEMBLY.md](frame/ASSEMBLY.md)). Requirements R1–R10 unchanged. Model scenario [model/decisions_2026-12-20.csv](model/decisions_2026-12-20.csv) replaces the frame and structure rows with the frame ledger. All gates stay open; no other purchase approved.
 
 Accepted future changes need date, owner decision, affected requirement, exact variant/source and acceptance evidence. [Issue #3](https://github.com/travtrego/Wildlife-Drone-Program/issues/3) tracks execution; this file owns the maintained requirements and decisions.

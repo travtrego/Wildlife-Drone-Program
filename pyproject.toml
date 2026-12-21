@@ -18,6 +18,11 @@ dev = [
   "pytest>=8,<9",
   "ruff>=0.6,<1",
 ]
+# Regenerates coyote/frame figures, ASSEMBLY.md and PDFs: python -m coyote.frame.docs_src.build
+docs = [
+  "matplotlib>=3.8,<4",
+  "reportlab>=4,<5",
+]
 
 [tool.setuptools.packages.find]
 include = ["shared*", "coyote*", "fighter_vtol*", "x500*"]
@@ -33,3 +38,7 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# Document layout code: long prose strings and drawing coordinates.
+"coyote/frame/docs_src/*" = ["E501"]

@@ -1,0 +1,32 @@
+id,used_for,url,checked
+S1,"Hobbywing X8 G2 spec sheet: D35/D40 tube versions, 1095 g with prop and cable; IPX6 (product page)",https://www.hobbywing.com/en/uploads/file/20260104/45ecf2bddd8e4de289472f8d3acd4061.pdf,2026-12-20
+S2,"Hobbywing X8 G2 spec: 17.5 kg max thrust, 5-7.5 kg recommended per axis",https://www.hobbywing.com/en/uploads/file/20260707/ec8cf60d07f63ac1dda94e3aa24b4776.pdf,2026-12-20
+S3,"Hobbywing X8 G2 manual: MFP 30x11S prop 778 mm, 4.2 mm rivet hole, D35/D40 tube versions",https://www.hobbywing.com/en/uploads/file/20250828/4afbb78dc4ef24b8d1b30a711245bada.pdf,2026-12-20
+S4,"Hobbywing XRotor X8 page: 2539 g at 1645 rpm (30x11 prop, 46 V)",https://hobbywing.com/en/products/xrotor-x8108,2026-12-20
+S5,"Gremsy Pixy LR: 140 x 115 x 200 mm, 495 g",https://www.bhphotovideo.com/c/product/1851027-REG/gremsy_20g125_000_pixy_lr_for_sony.html,2026-12-20
+S6,"Dronefly Pixy LR: lenses 24-85 mm supported",https://www.dronefly.com/products/gremsy-pixy-lr-gimbal-sony-ilx-lr1,2026-12-20
+S7,"Sony FE 85 mm F1.8: 78 x 82 mm, 371 g",https://www.sony.ca/en/electronics/camera-lenses/sel85f18/specifications,2026-12-20
+S8,"SIYI ZT30: 182 x 140 x 134.5 mm and 870 g incl. claw (alt. 201 mm tall); 9 W average, 20 W peak",https://druav.com/products/siyi-zt30-optical-drone-pod,2026-12-20
+S9,"OAK-D Pro W: 97 x 29.5 x 23.1 mm, 91 g, 75 mm M4 VESA holes; stereo FOV 127 x 79.5 deg",https://store.roboflow.com/products/oak-d-pro-w,2026-12-20
+S10,"Hesai JT128: 62.5 mm dia x 73 mm, 265 g, 360 x 189 deg FOV",https://www.hesaitech.com/product/JT128/,2026-12-20
+S11,"Holybro Pixhawk Jetson Baseboard: 126 x 80 mm, 39-45 mm tall with Orin NX and FC, ~190-203 g",https://docs.holybro.com/autopilot/pixhawk-baseboards/pixhawk-jetson-baseboard/dimension-and-weight,2026-12-20
+S12,"Tattu 12S 33Ah semi-solid 350 Wh/kg: 215 x 91 x 118 mm, 4686 g",https://rcdrone.top/products/tattu-12s1p-33000mah-10c-44-4v-350wh-kg-semi-solid-state-lipo-battery-pack-with-as150u-f-plug,2026-12-20
+S13,"RJX3763 40 mm folding arm connector: in stock, $55.99, 248 g",https://www.rjxhobby.com/rjx-1pcs-40mm-folding-arm-carbon-tube-connector-clip-self-lock-folding-rack-parts-for-rc-agriculture-uav-drone,2026-12-20
+S14,"RJX3156 30-45 mm folding connector: in stock, $51.99; 40 mm version 243 g",https://www.rjxhobby.com/rjx-1pcs-30mm-35mm-40mm-45mm-folding-arm-carbon-tube-connector-clip-self-lock-folding-rack-parts-for-rc-agriculture-uav-drone,2026-12-20
+S15,"Z40 aluminum folding joint: 40 mm ID, 204 g (lighter alternative to evaluate)",https://aws.robu.in/product/z40-aluminum-folding-arm-tube-joint,2026-12-20
+S16,"WHABEST 3K carbon tube 40 x 36 x 1000 mm, about US$52.49, more than 10 available",https://www.ebay.com/itm/292111316570,2026-12-20
+S17,"Alternatives for 40 x 36 x 1000 mm tube (Amazon WHABEST listing; HaoZhong 40 x 34-38 mm)",https://www.amazon.com/WHABEST-1000mm-Wrapped-Carbon-Wholesale/dp/B077X6WDL9,2026-12-20
+S18,"Carbon tube 1000 mm, OD 20-30 mm, $17.99",https://ebay.com/itm/154369605514,2026-12-20
+S19,"Rock West 1.500 x 1.615 in tube, $237.99 (41 mm OD; does not fit D40 clamp)",https://www.rockwestcomposites.com/45104.html,2026-12-20
+S20,"SendCutSend carbon fiber: .040-.197 in, instant quote 3 x 3 to 23 x 44 in; price examples",https://sendcutsend.com/materials/carbon-fiber/,2026-12-20
+S21,"RJXHOBBY 25 mm tube clamp, 20.3 g",https://rcdrone.top/products/src-rjx3660-rjxhobby-1pcs-25mm-clip-pipe-tube-clamp,2026-12-20
+S22,"25 mm tube clamps: eBay $1.89; RCDrone $10.99",https://www.ebay.com/itm/255253967841,2026-12-20
+S23,"RJXHOBBY tee connector 25 to 16 mm, $24.99",https://rcdrone.top/products/rjxhobby-tee-tripod-connector-clamp-25mm-to-16mm-landing-gear-tube-clip-for-quadcopter-multicopter-diy-model-airplane,2026-12-20
+S24,"Freefly 25 x 350 mm carbon tube kit, $50, 113.3 g per pair (US source; density cross-check)",https://store.freeflysystems.com/products/carbon-tube-25-x-350mm-kit-for-cargo-landing-gear,2026-12-20
+S25,"Silicone dampers: HGLRC set $18.99; iFlight 20 pcs $20.92; 120-180 g per-ball rating",https://rcdrone.top/products/hglrc-gimbal-silicone-shock-absorbing-ball,2026-12-20
+S26,"Folding GPS mast: GetFPV $14.99; 20 g, 160 mm (Flying Tech)",https://www.getfpv.com/folding-aluminum-gps-mast-for-dji.html,2026-12-20
+S27,"EFT E616P listings (1628 mm, 7 kg, 36 kg MTOW); frame price around Rs 49,499",https://zbotic.in/product/e616p-16l-hexacopter-agriculture-spraying-drone-pnp-set/,2026-12-20
+S28,"ArduPilot forum: drilling weakens carbon tubes; prefer clamps",https://discuss.ardupilot.org/t/cnc-cutting-carbon-tube/92306,2026-12-20
+S29,"PX4 airframe 6001 Hexarotor x: rotor positions; CA_ROTOR KM -0.05 marks the CW rotors",https://github.com/PX4/PX4-Autopilot/blob/main/ROMFS/px4fmu_common/init.d/airframes/6001_hexa_x,2026-12-20
+S30,"PX4 forum: default KM is set only for clockwise rotors (-0.05)",https://discuss.px4.io/t/moment-coefficient-only-for-cw-rotors/29355,2026-12-20
+S31,"Hobbywing X8 manual: mount per the CW/CCW mark on the motor; X8 G2 sold as CW and CCW combo kits",https://support.hobbywingdirect.com/hc/article_attachments/29229264725907,2026-12-20

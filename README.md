@@ -10,8 +10,9 @@ Start with [program status](docs/STATUS.md): current evidence, open work and the
 |---|---|
 | What is implemented, tested or still pending? | [Program status](docs/STATUS.md) and [validation evidence](docs/VALIDATION.md) |
 | What does Coyote have to do? What has been decided? | [Coyote requirements and decisions](coyote/DECISIONS.md) |
-| Which parts and mass assumptions are in the model? | [Component ledger](coyote/bom.csv) and [ledger guide](coyote/BOM.md) |
-| How were the power/endurance estimates calculated? | [Engineering feasibility](coyote/ENGINEERING_FEASIBILITY.md) |
+| Which parts and mass assumptions are in the model? | [Component ledger](coyote/bom.csv), [ledger guide](coyote/BOM.md) and the [Coyote-1700 frame ledger](coyote/frame/parts.csv) |
+| What is the Coyote frame and how is it built? | [Coyote-1700 frame record](coyote/frame/README.md) and [assembly guide](coyote/frame/ASSEMBLY.md) |
+| How were the power/endurance estimates calculated? | [Endurance model](coyote/model/README.md) (current); [engineering feasibility](coyote/ENGINEERING_FEASIBILITY.md) (original E616P-era study) |
 | Where are detailed geometry, interfaces and history? | [Coyote platform report](coyote/PLATFORM_MASTER_REPORT.md) |
 | What does the new desk review propose? | [Review register](coyote/reviews/README.md) |
 | How should changes be maintained? | [Documentation ownership](docs/DOCUMENTATION.md) and [development workflow](docs/DEVELOPMENT_WORKFLOW.md) |
@@ -33,7 +34,7 @@ The default branch holds Python code that runs only against simulation and unit 
 - `simulation/mavsdk/`: loopback-only SITL scripts (smoke mission, X500 waypoint upload and monitored waypoint flight, Coyote R6 delegation watch and ground sender).
 - `x500/flight/`: the multirotor flight layer (mission upload with read-back, preflight gate, PX4-limit check, mission monitor, return/landing watch).
 - `coyote/autonomy/` and `coyote/ground/`: the R6 operator-delegation chain (telemetry, delegation, action gate, grant command and reply, ground alerts).
-- `coyote/model/`: the mass/endurance screening model; `coyote/perception/`: a candidate sighting record with human-review rules.
+- `coyote/model/`: the mass/endurance screening model; `coyote/frame/`: Coyote-1700 frame geometry, structural screening checks and parts ledger, plus generators for its drawings, proposal PDF and assembly guide (`docs_src/`, needs the `docs` extra); `coyote/perception/`: a candidate sighting record with human-review rules.
 
 Most of it is unit-tested only; what has run in SITL is listed in [validation evidence](docs/VALIDATION.md). Perception models, ROS 2 integration and real-aircraft autonomy remain planned.
 

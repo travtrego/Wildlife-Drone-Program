@@ -1,0 +1,32 @@
+id,part,spec,qty_installed,qty_buy,mass_each_kg,mass_basis,price_low_usd,price_likely_usd,price_high_usd,price_basis,sources,notes
+arm_tube,Arm tube,"3K roll-wrapped carbon, 40 OD x 36 ID, bought 1000 mm, cut to 620 mm",6,7,0.229,calculated,45,52.49,80,listing,S16 S17,"One spare. Mass from geometry at 1.55 g/cm3. Final cut length from X8 G2 D40 drawing and measured joint"
+fold_joint,Fold joint,"40 mm ID aluminum, self-locking, horizontal fold (RJX3763 or equivalent)",6,7,0.248,listing,51.99,55.99,55.99,listing,S13 S14,"One spare. Buy one first and measure it (owner-approved 2026-12-20)"
+center_plate,Center plate,"3.0 mm (.118 in) 3K carbon, waterjet, 380 mm hex, top and bottom differ",2,2,0.283,calculated,200,300,400,estimate,S20,"Hex area x 3 mm x 1.55 g/cm3 with 35% lightening. Price pending instant quote from DXF"
+standoff,Plate standoff,"M4 x 60 mm aluminum",12,14,0.008,estimate,1.5,2,2.5,estimate,,
+leg_tube,Landing leg,"25 x 21 mm carbon, 420 mm",4,0,0.093,calculated,0,0,0,see_row,,"Cut from rail_leg_tube stock"
+skid_tube,Landing skid,"16 x 14 mm carbon, 600 mm",2,2,0.044,calculated,12,16,20,estimate,S18,"Bought as 1000 mm tubes"
+leg_top_clamp,Leg top clamp,"25 mm aluminum tube clamp, M3",4,0,0.0203,listing,0,0,0,see_row,S21,"Bought in tube_clamp row"
+leg_tee,Leg-to-skid tee,"25 to 16 mm aluminum landing-gear tee",4,4,0.040,estimate,24.99,24.99,24.99,listing,S23,
+payload_rail,Payload rail,"25 x 22 mm carbon, 600 mm",2,0,0.103,calculated,0,0,0,see_row,,"Cut from rail_leg_tube stock"
+rail_clamp,Rail and cross-plate clamp,"25 mm aluminum tube clamp, M3",12,0,0.0203,listing,0,0,0,see_row,S21,"Bought in tube_clamp row"
+front_cross_plate,Front gimbal cross-plate,"2.0 mm carbon, 350 x 170 mm, asymmetric hole pattern",1,0,0.129,calculated,0,0,0,see_row,S20,"30% lightening. Bought in deck_plates row"
+rear_plate,Rear plate,"2.0 mm carbon, 220 x 150 mm (LiDAR Option B, radios)",1,0,0.072,calculated,0,0,0,see_row,S20,"Bought in deck_plates row"
+pixy_damping_plate,Pixy LR damping plate,"2.0 mm carbon 150 x 140 mm + 8 silicone balls",1,0,0.090,calculated,0,0,0,see_row,S25,"Plate in deck_plates row; balls in damper_balls row"
+oak_bracket,OAK-D Pro W bracket,"3D-printed CF-nylon, 15 deg down-tilt",1,0,0.040,estimate,0,0,0,see_row,,"In printed_parts row"
+lidar_bracket,LiDAR bracket,"Inverted JT128 under rear plate (Option B)",1,0,0.060,estimate,0,0,0,see_row,,"In printed_parts row"
+battery_sled,Battery sled,"2.0 mm carbon sled, 2 x 10 mm rails, 2 straps, rubber pad",1,0,0.160,estimate,0,0,0,see_row,,"Plate in deck_plates row; hardware in straps_rails row"
+avionics_tray,Avionics tray,"2.0 mm carbon 220 x 160 mm on 4 dampers",1,0,0.070,estimate,0,0,0,see_row,,"Plate in deck_plates row"
+gnss_mast,GNSS mast,"Folding aluminum, ~160 mm",2,2,0.020,listing,14.99,14.99,14.99,listing,S26,
+antenna_mounts,Antenna mounts and cable clips,"Clips, end caps, antenna brackets",1,0,0.080,estimate,0,0,0,see_row,,"In printed_parts row"
+fasteners,Fasteners,"M3/M4 stainless (Ti optional), nylocks, washers, 4 mm rivets, blue threadlocker",1,1,0.250,estimate,80,120,160,estimate,,"Pre-bagged per assembly step"
+canopy,Weather canopy,"Printed ASA (optional; deferred to after fit-check)",1,0,0.250,estimate,0,0,0,see_row,,"In printed_parts row"
+rail_leg_tube,25 mm tube stock,"25 x 21 (legs) and 25 x 22 (rails) carbon, 1000 mm",0,4,0,purchase_only,18,24,30,listing,S18 S24,
+tube_clamp,25 mm tube clamps,"Aluminum, M3, ~20 g",0,16,0,purchase_only,1.89,6,10.99,listing,S21 S22,"Covers leg top clamps and rail clamps"
+deck_plates,Deck and tray plates,"2.0 mm (.079 in) carbon: front cross-plate, rear plate, Pixy damping plate, battery sled, avionics tray",0,5,0,purchase_only,50,90,140,estimate,S20,
+damper_balls,Silicone damper balls,"M3/M4 sets",0,2,0,purchase_only,18.99,20,20.92,listing,S25,
+straps_rails,Battery straps and sled rails,"2 straps, rubber pad, 2 x 10 mm tubes",0,1,0,purchase_only,25,35,45,estimate,,
+printed_parts,Printed parts and jigs,"OAK-D and LiDAR brackets, cable guides, canopy, cut guide, drill jig, depth and level gauges",0,1,0,purchase_only,60,150,200,estimate,,"Own printer or print service"
+fit_check_set,Fit-check cut set,"All plates in 1/8 in plywood or ABS",0,1,0,purchase_only,60,100,150,estimate,S20,
+labeling_kit,Labeling kit,"Green and blue electrical tape, number labels, paint pen, small zip bags",0,1,0,purchase_only,20,30,40,estimate,,"Mistake-proofing: rotation colors, motor numbers, step bags, witness marks"
+torque_driver,Torque screwdriver,"Adjustable, covers 1.0 to 2.5 N m, with 2.5 and 3 mm hex bits",0,1,0,purchase_only,40,70,120,estimate,,"Tool"
+load_test_kit,Load-test kit,"Hanging scale, 27 kg of weights or sandbags, dial indicator and magnetic base, ratchet strap",0,1,0,purchase_only,60,90,120,estimate,,"Tool"

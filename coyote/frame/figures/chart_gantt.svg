@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="602.047963pt" height="202.832pt" viewBox="0 0 602.047963 202.832" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 202.832 
+L 602.047963 202.832 
+L 602.047963 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 192.5589 167.76 
+L 594.3189 167.76 
+L 594.3189 1.44 
+L 192.5589 1.44 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 192.5589 167.76 
+L 192.5589 1.44 
+" clip-path="url(#p4bc14e1751)" style="fill: none; stroke: #d9dde1; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2"/>
+     <g id="text_1">
+      <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: middle; fill: #5b6670" x="192.5589" y="177.805" transform="rotate(-0 192.5589 177.805)">W0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 232.7349 167.76 
+L 232.7349 1.44 
+" clip-path="url(#p4bc14e1751)" style="fill: none; stroke: #d9dde1; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4"/>
+     <g id="text_2">
+      <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: middle; fill: #5b6670" x="232.7349" y="177.805" transform="rotate(-0 232.7349 177.805)">W1</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 272.9109 167.76 
+L 272.9109 1.44 
+" clip-path="url(#p4bc14e1751)" style="fill: none; stroke: #d9dde1; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_3">
+      <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: middle; fill: #5b6670" x="272.9109" y="177.805" transform="rotate(-0 272.9109 177.805)">W2</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 313.0869 167.76 
+L 313.0869 1.44 
+" clip-path="url(#p4bc14e1751)" style="fill: none; stroke: #d9dde1; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_4">
+      <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: middle; fill: #5b6670" x="313.0869" y="177.805" transform="rotate(-0 313.0869 177.805)">W3</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 353.2629 167.76 
+L 353.2629 1.44 
+" clip-path="url(#p4bc14e1751)" style="fill: none; stroke: #d9dde1; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_5">
+      <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: middle; fill: #5b6670" x="353.2629" y="177.805" transform="rotate(-0 353.2629 177.805)">W4</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 393.4389 167.76 
+L 393.4389 1.44 
+" clip-path="url(#p4bc14e1751)" style="fill: none; stroke: #d9dde1; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_6">
+      <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: middle; fill: #5b6670" x="393.4389" y="177.805" transform="rotate(-0 393.4389 177.805)">W5</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_13">
+      <path d="M 433.6149 167.76 
+L 433.6149 1.44 
+" clip-path="url(#p4bc14e1751)" style="fill: none; stroke: #d9dde1; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14"/>
+     <g id="text_7">
+      <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: middle; fill: #5b6670" x="433.6149" y="177.805" transform="rotate(-0 433.6149 177.805)">W6</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_15">
+      <path d="M 473.7909 167.76 
+L 473.7909 1.44 
+" clip-path="url(#p4bc14e1751)" style="fill: none; stroke: #d9dde1; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16"/>
+     <g id="text_8">
+      <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: middle; fill: #5b6670" x="473.7909" y="177.805" transform="rotate(-0 473.7909 177.805)">W7</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_17">
+      <path d="M 513.9669 167.76 
+L 513.9669 1.44 
+" clip-path="url(#p4bc14e1751)" style="fill: none; stroke: #d9dde1; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_18"/>
+     <g id="text_9">
+      <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: middle; fill: #5b6670" x="513.9669" y="177.805" transform="rotate(-0 513.9669 177.805)">W8</text>
+     </g>
+    </g>
+    <g id="xtick_10">
+     <g id="line2d_19">
+      <path d="M 554.1429 167.76 
+L 554.1429 1.44 
+" clip-path="url(#p4bc14e1751)" style="fill: none; stroke: #d9dde1; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_20"/>
+     <g id="text_10">
+      <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: middle; fill: #5b6670" x="554.1429" y="177.805" transform="rotate(-0 554.1429 177.805)">W9</text>
+     </g>
+    </g>
+    <g id="xtick_11">
+     <g id="line2d_21">
+      <path d="M 594.3189 167.76 
+L 594.3189 1.44 
+" clip-path="url(#p4bc14e1751)" style="fill: none; stroke: #d9dde1; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_22"/>
+     <g id="text_11">
+      <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: middle; fill: #5b6670" x="594.3189" y="177.805" transform="rotate(-0 594.3189 177.805)">W10</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2"/>
+   <g id="patch_3">
+    <path d="M 192.5589 9 
+L 252.8229 9 
+L 252.8229 18.726316 
+L 192.5589 18.726316 
+z
+" clip-path="url(#p4bc14e1751)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 232.7349 26.684211 
+L 292.9989 26.684211 
+L 292.9989 36.410526 
+L 232.7349 36.410526 
+z
+" clip-path="url(#p4bc14e1751)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 292.9989 44.368421 
+L 333.1749 44.368421 
+L 333.1749 54.094737 
+L 292.9989 54.094737 
+z
+" clip-path="url(#p4bc14e1751)" style="fill: #3a4550"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 313.0869 62.052632 
+L 413.5269 62.052632 
+L 413.5269 71.778947 
+L 313.0869 71.778947 
+z
+" clip-path="url(#p4bc14e1751)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 333.1749 79.736842 
+L 373.3509 79.736842 
+L 373.3509 89.463158 
+L 333.1749 89.463158 
+z
+" clip-path="url(#p4bc14e1751)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 413.5269 97.421053 
+L 453.7029 97.421053 
+L 453.7029 107.147368 
+L 413.5269 107.147368 
+z
+" clip-path="url(#p4bc14e1751)" style="fill: #00a888"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 453.7029 115.105263 
+L 493.8789 115.105263 
+L 493.8789 124.831579 
+L 453.7029 124.831579 
+z
+" clip-path="url(#p4bc14e1751)" style="fill: #3a4550"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 493.8789 132.789474 
+L 554.1429 132.789474 
+L 554.1429 142.515789 
+L 493.8789 142.515789 
+z
+" clip-path="url(#p4bc14e1751)" style="fill: #9aa5ae"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 554.1429 150.473684 
+L 594.3189 150.473684 
+L 594.3189 160.2 
+L 554.1429 160.2 
+z
+" clip-path="url(#p4bc14e1751)" style="fill: #00a888"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 192.5589 167.76 
+L 594.3189 167.76 
+" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 7.4px; font-family: 'Fira Sans'; text-anchor: end; fill: #1b232b" x="186.5325" y="16.342158" transform="rotate(-0 186.5325 16.342158)">You buy 1 fold joint + 1 tube; measure them</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 7.4px; font-family: 'Fira Sans'; text-anchor: end; fill: #1b232b" x="186.5325" y="34.026368" transform="rotate(-0 186.5325 34.026368)">Parametric CAD, DXFs, printable jigs and dummies</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 7.4px; font-family: 'Fira Sans'; text-anchor: end; fill: #1b232b" x="186.5325" y="51.710579" transform="rotate(-0 186.5325 51.710579)">Fit-check cut (plywood/ABS) arrives; dry assembly</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 7.4px; font-family: 'Fira Sans'; text-anchor: end; fill: #1b232b" x="186.5325" y="69.394789" transform="rotate(-0 186.5325 69.394789)">Order remaining tubes + joints (long lead)</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 7.4px; font-family: 'Fira Sans'; text-anchor: end; fill: #1b232b" x="186.5325" y="87.079" transform="rotate(-0 186.5325 87.079)">Rev C fixes; order carbon plates</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 7.4px; font-family: 'Fira Sans'; text-anchor: end; fill: #1b232b" x="186.5325" y="104.763211" transform="rotate(-0 186.5325 104.763211)">Single-arm proof, twist and tap tests</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 7.4px; font-family: 'Fira Sans'; text-anchor: end; fill: #1b232b" x="186.5325" y="122.447421" transform="rotate(-0 186.5325 122.447421)">Full frame build, weigh-in, CG, model update</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 7.4px; font-family: 'Fira Sans'; text-anchor: end; fill: #1b232b" x="186.5325" y="140.131632" transform="rotate(-0 186.5325 140.131632)">Propulsion + avionics integration (outside frame scope)</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 7.4px; font-family: 'Fira Sans'; text-anchor: end; fill: #1b232b" x="186.5325" y="157.815842" transform="rotate(-0 186.5325 157.815842)">Tethered hover + vibration survey (after X500, R8)</text>
+   </g>
+   <g id="legend_1">
+    <g id="line2d_23">
+     <path d="M 92.495213 194.49 
+L 99.295213 194.49 
+L 106.095213 194.49 
+" style="fill: none; stroke: #257de0; stroke-width: 6; stroke-linecap: square"/>
+    </g>
+    <g id="text_21">
+     <text style="font-size: 6.8px; font-family: 'Fira Sans'; text-anchor: start" x="111.535213" y="196.87" transform="rotate(-0 111.535213 196.87)">Design (Claude)</text>
+    </g>
+    <g id="line2d_24">
+     <path d="M 173.1719 194.49 
+L 179.9719 194.49 
+L 186.7719 194.49 
+" style="fill: none; stroke: #f47230; stroke-width: 6; stroke-linecap: square"/>
+    </g>
+    <g id="text_22">
+     <text style="font-size: 6.8px; font-family: 'Fira Sans'; text-anchor: start" x="192.2119" y="196.87" transform="rotate(-0 192.2119 196.87)">Order / lead time</text>
+    </g>
+    <g id="line2d_25">
+     <path d="M 259.54465 194.49 
+L 266.34465 194.49 
+L 273.14465 194.49 
+" style="fill: none; stroke: #3a4550; stroke-width: 6; stroke-linecap: square"/>
+    </g>
+    <g id="text_23">
+     <text style="font-size: 6.8px; font-family: 'Fira Sans'; text-anchor: start" x="278.58465" y="196.87" transform="rotate(-0 278.58465 196.87)">Build (you)</text>
+    </g>
+    <g id="line2d_26">
+     <path d="M 325.675713 194.49 
+L 332.475713 194.49 
+L 339.275713 194.49 
+" style="fill: none; stroke: #00a888; stroke-width: 6; stroke-linecap: square"/>
+    </g>
+    <g id="text_24">
+     <text style="font-size: 6.8px; font-family: 'Fira Sans'; text-anchor: start" x="344.715713" y="196.87" transform="rotate(-0 344.715713 196.87)">Test</text>
+    </g>
+    <g id="line2d_27">
+     <path d="M 370.793712 194.49 
+L 377.593712 194.49 
+L 384.393712 194.49 
+" style="fill: none; stroke: #9aa5ae; stroke-width: 6; stroke-linecap: square"/>
+    </g>
+    <g id="text_25">
+     <text style="font-size: 6.8px; font-family: 'Fira Sans'; text-anchor: start" x="389.833712" y="196.87" transform="rotate(-0 389.833712 196.87)">Outside frame scope</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p4bc14e1751">
+   <rect x="192.5589" y="1.44" width="401.76" height="166.32"/>
+  </clipPath>
+ </defs>
+</svg>
