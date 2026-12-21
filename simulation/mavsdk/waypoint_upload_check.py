@@ -37,7 +37,16 @@ _WAYPOINT_KEYS = {"north_m", "east_m", "relative_altitude_m", "speed_m_s", "is_f
 def load_waypoints(path: str | Path) -> list[LocalWaypoint]:
     """Read ``{"waypoints": [...]}``; unknown or missing keys are errors."""
 
-    payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    return parse_waypoints(Path(path).read_text(encoding="utf-8"))
+
+
+def parse_waypoints(text: str) -> list[LocalWaypoint]:
+    """Parse the text of a waypoint file (see :func:`load_waypoints`).
+
+    Lets a caller hash and parse the *same* bytes it read once.
+    """
+
+    payload = json.loads(text)
     if not isinstance(payload, dict) or set(payload) != {"waypoints"}:
         raise ValueError('Waypoint file must be an object with only a "waypoints" list')
     raw = payload["waypoints"]

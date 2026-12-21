@@ -253,3 +253,53 @@ def test_invalid_settings_are_refused(overrides) -> None:
 def test_x500_sitl_placeholders_are_valid() -> None:
     X500_SITL_RETURN_SETTINGS.validate()
     assert X500_SITL_RETURN_SETTINGS.max_return_time_s == 120.0
+
+
+# --- deadlines are checked before a sample is applied (audit 2026-12-21) ------
+# Clock-controlled. A budget that has exactly elapsed has not run out.
+
+
+@pytest.mark.parametrize(
+    "t, expected", [(5.0, ReturnState.RETURNING), (5.1, ReturnEndReason.RETURN_NOT_ACCEPTED)]
+)
+def test_rtl_reported_at_accept_deadline_boundary(t, expected) -> None:
+    m = started(max_telemetry_age_s=100.0)
+    status = m.update(sample(t))
+    if isinstance(expected, ReturnState):
+        assert status.state is expected
+    else:
+        assert status.reason is expected
+
+
+@pytest.mark.parametrize(
+    "t, expected", [(35.0, ReturnState.LANDED), (35.1, ReturnEndReason.LANDED_NOT_DISARMED)]
+)
+def test_disarm_after_disarm_deadline_is_not_landed(t, expected) -> None:
+    m = started(max_telemetry_age_s=100.0)
+    m.update(sample(1.0))
+    m.update(sample(25.0, mode="LAND", in_air=False))
+    status = m.update(sample(t, mode="LAND", armed=False, in_air=False))
+    if isinstance(expected, ReturnState):
+        assert status.state is expected and status.landed_and_disarmed
+    else:
+        assert status.reason is expected and not status.landed_and_disarmed
+
+
+@pytest.mark.parametrize(
+    "t, expected", [(60.0, ReturnState.LANDED), (60.1, ReturnEndReason.RETURN_TIMEOUT)]
+)
+def test_landing_after_return_deadline_is_not_landed(t, expected) -> None:
+    m = started(max_telemetry_age_s=100.0)
+    m.update(sample(1.0))
+    status = m.update(sample(t, mode="LAND", armed=False, in_air=False))
+    if isinstance(expected, ReturnState):
+        assert status.state is expected
+    else:
+        assert status.reason is expected and not status.landed_and_disarmed
+
+
+def test_pilot_mode_still_wins_after_a_deadline() -> None:
+    m = started(max_telemetry_age_s=100.0)
+    m.update(sample(1.0))
+    status = m.update(sample(70.0, mode="POSCTL"))
+    assert status.reason is ReturnEndReason.PILOT_TAKEOVER

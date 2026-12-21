@@ -266,10 +266,20 @@ class MissionExecutionMonitor:
         total = sample.total_items
         expected = self._settings.expected_item_count
 
+        # Pilot and PX4 recovery modes win over every other rule, deadlines
+        # included: the companion yields and recommends nothing.
         if mode in PILOT_CONTROLLED_MODES:
             return self._end(EndReason.PILOT_TAKEOVER, f"pilot mode {mode}", current, total)
         if mode in AUTOPILOT_RECOVERY_MODES:
             return self._end(EndReason.PX4_RECOVERY_MODE, f"PX4 mode {mode}", current, total)
+
+        # Then deadlines (audit 2026-12-21): a sample that arrives after a
+        # time budget ran out must not complete, or reset, the attempt it
+        # belongs to. Staleness is still refreshed by a valid sample; the
+        # periodic check() is what detects silence.
+        expired = self._deadline_end(now)
+        if expired is not None:
+            return expired
 
         if self._status.state is MissionState.WAITING_FOR_START:
             if mode != MISSION_MODE:
@@ -381,12 +391,25 @@ class MissionExecutionMonitor:
                 current,
                 total,
             )
+        expired = self._deadline_end(now_s)
+        return expired if expired is not None else self._status
+
+    def _deadline_end(self, now_s: float) -> MissionStatus | None:
+        """End the attempt if a time budget has run out at ``now_s``; else None.
+
+        Budgets are measured against the state *before* any sample at
+        ``now_s`` is applied. A budget that has exactly elapsed (``==``) has
+        not run out.
+        """
+
+        s = self._settings
+        current, total = self._status.current_item, self._status.total_items
         if self._status.state is MissionState.WAITING_FOR_START:
             if now_s - self._started_at > s.start_timeout_s:
                 return self._end(
                     EndReason.START_TIMEOUT, "PX4 did not report armed MISSION mode", None, None
                 )
-            return self._status
+            return None
         if (
             self._mission_mode_at is not None
             and now_s - self._mission_mode_at > s.max_mission_time_s
@@ -411,7 +434,7 @@ class MissionExecutionMonitor:
                 current,
                 total,
             )
-        return self._status
+        return None
 
     def _sample_is_valid(self, sample: MissionSample) -> bool:
         return (
