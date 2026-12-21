@@ -221,7 +221,7 @@ def _mark(value: bool | None) -> str:
 def format_table(results: Sequence[Result], profile: Profile) -> str:
     lines = [
         "| Battery | Takeoff mass | Under 55 lb (R9) | Hover power | Hover current "
-        "| Current rule (R10) | Minutes | R5 >= 20 min |",
+        "| Current rule (R10) | Predicted hover minutes | Prediction >= 20 min (not R5 evidence) |",
         "|---|---:|---|---:|---:|---|---:|---|",
     ]
     for r in results:
