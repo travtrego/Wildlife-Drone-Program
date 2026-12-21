@@ -24,6 +24,18 @@ compared numerically with a PX4 build. :func:`global_to_local` is its inverse.
 The projection is refused beyond :data:`MAX_PROJECTION_DISTANCE_M` from home
 and above :data:`MAX_ABS_HOME_LATITUDE_DEG`.
 
+Envelope at export (audit 2026-12-21)
+-------------------------------------
+:func:`build_mission_items` re-checks every item against the configured
+:class:`~fighter_vtol.mission.survey_plan.SurveyLimits` (the defaults when none
+are passed), not only the fixed 120 m cap, so an item edited after planning
+cannot leave the planner's envelope at export: ceiling, fixed-wing floor for
+fixed-wing and transition items, and distance from home (plus the plan's turn
+radius for fixed-wing waypoints). A plan made with non-default limits must be
+exported with the same limits. **All altitudes are metres relative to PX4
+home, not above ground level**: terrain is not modelled, so a floor relative
+to home is not terrain clearance.
+
 Model inputs: none of the numbers here describe the Fighter airframe. The
 fly-through choice per item (pass through survey/approach waypoints, stop at
 takeoff/transition/landing items) is a development default, not a tuned PX4
@@ -36,7 +48,7 @@ import math
 from dataclasses import dataclass
 from enum import Enum
 
-from fighter_vtol.mission.survey_plan import Phase, PlanItem, SurveyPlan
+from fighter_vtol.mission.survey_plan import Phase, PlanItem, SurveyLimits, SurveyPlan
 
 EARTH_RADIUS_M = 6_371_000.0
 # Survey plans are capped well below this by SurveyLimits; this bound only
@@ -222,8 +234,55 @@ def check_plan_structure(items: tuple[PlanItem, ...] | list[PlanItem]) -> list[s
     return reasons
 
 
-def build_mission_items(plan: SurveyPlan, home: HomePosition) -> tuple[MissionItemSpec, ...]:
-    """Convert ``plan`` to global mission-item specs or raise :class:`MissionExportError`."""
+def check_plan_envelope(plan: SurveyPlan, limits: SurveyLimits) -> list[str]:
+    """Return reasons any item lies outside ``limits`` (altitudes relative to home).
+
+    Mirrors the planner's checks on the finished item list. The planner pads
+    fixed-wing waypoints with the turn radius; a plan whose ``turn_radius_m``
+    is not a positive finite number is refused because the pad would be
+    meaningless. Whether the radius itself matches the model inputs cannot be
+    checked here (the model is not part of the plan).
+    """
+
+    limits.validate()
+    reasons: list[str] = []
+    radius = plan.turn_radius_m
+    if not (isinstance(radius, int | float) and math.isfinite(radius) and radius > 0.0):
+        return [f"plan turn radius {radius!r} must be a positive finite number"]
+    fixed_wing = (Phase.TRANSITION_TO_FW, Phase.FW_WAYPOINT, Phase.TRANSITION_TO_MC)
+    for index, item in enumerate(plan.items):
+        where = f"item {index} ({item.role})"
+        if item.altitude_m > limits.max_altitude_m + 1e-6:
+            reasons.append(
+                f"{where} altitude {item.altitude_m:.1f} m above home exceeds the configured "
+                f"ceiling {limits.max_altitude_m:.1f} m"
+            )
+        if item.phase in fixed_wing and item.altitude_m < limits.min_fixed_wing_altitude_m - 1e-6:
+            reasons.append(
+                f"{where} altitude {item.altitude_m:.1f} m above home is below the fixed-wing "
+                f"floor {limits.min_fixed_wing_altitude_m:.1f} m (relative to home, not terrain)"
+            )
+        distance = math.hypot(item.north_m, item.east_m)
+        if item.phase is Phase.FW_WAYPOINT:
+            distance += radius
+        if distance > limits.max_distance_from_home_m + 1e-6:
+            reasons.append(
+                f"{where} reaches {distance:.1f} m from home"
+                + (" including the turn radius" if item.phase is Phase.FW_WAYPOINT else "")
+                + f", beyond {limits.max_distance_from_home_m:.1f} m"
+            )
+    return reasons
+
+
+def build_mission_items(
+    plan: SurveyPlan, home: HomePosition, limits: SurveyLimits | None = None
+) -> tuple[MissionItemSpec, ...]:
+    """Convert ``plan`` to global mission-item specs or raise :class:`MissionExportError`.
+
+    ``limits`` are the planner limits the plan was made with (default
+    :class:`SurveyLimits`); every item is re-checked against them. Refuses,
+    never clips.
+    """
 
     home.validate()
     reasons = check_plan_structure(plan.items)
@@ -250,4 +309,7 @@ def build_mission_items(plan: SurveyPlan, home: HomePosition) -> tuple[MissionIt
                 line_index=item.line_index,
             )
         )
+    reasons = check_plan_envelope(plan, limits or SurveyLimits())
+    if reasons:
+        raise MissionExportError(reasons)
     return tuple(specs)

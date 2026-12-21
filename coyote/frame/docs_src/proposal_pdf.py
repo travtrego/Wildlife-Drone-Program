@@ -216,7 +216,7 @@ def story(n) -> list:
                     f"{n33.minutes:.1f} min",
                     "i",
                     "Modeled hover with a 25% landing reserve and +10% margin "
-                    f"(E616P baseline: {o33.minutes:.1f} min). R5 asks for 20.",
+                    f"(E616P baseline: {o33.minutes:.1f} min). A prediction, not R5 evidence.",
                 ),
                 (
                     f"{tip_gap_mm():.0f} mm",
@@ -322,8 +322,8 @@ def story(n) -> list:
                 [
                     "R5",
                     "≥20 min usable flight, land with ≥25% left",
-                    f"{n33.minutes:.1f} min modeled with a Neo 33Ah (conservative)",
-                    "Supports; model only",
+                    f"{n33.minutes:.1f} min predicted hover with a Neo 33Ah (conservative)",
+                    "Prediction only; needs logged flights",
                 ],
                 [
                     "R6",
@@ -781,10 +781,10 @@ def story(n) -> list:
         "chart_model",
         CW,
         "Figure 7. Conservative profile: 150 W non-propulsion, 70% usable energy, +10% margin, +0.65 kg. "
-        "Dashed lines are R5 (20 min) and the Part 107 limit (55 lb).",
+        "Dashed lines are the R5 20-minute target and the Part 107 limit (55 lb). Bars are predictions, not R5 evidence.",
     )
     mt = [
-        ["Battery", "Takeoff (E616P / 1700)", "Hover power", "Hover current", "Minutes", "R5 ≥20"]
+        ["Battery", "Takeoff (E616P / 1700)", "Hover power", "Hover current", "Pred. min", "Pred. ≥20"]
     ]
     for bid, res in n["new_c"].items():
         o = n["old_c"][bid]
@@ -824,7 +824,7 @@ def story(n) -> list:
     st += B(
         [
             f"<b>Margin is the headline.</b> With a Neo 33Ah the aircraft goes from {margin_old:.1f} lb to {margin_new:.1f} lb under 55 lb.",
-            f"<b>R5 clears with room</b> on the 33Ah and 36Ah packs; the 26Ah pack just clears at {n['new_c']['tattu_neo_26ah'].minutes:.1f} min.",
+            f"<b>Predicted hover clears 20 min</b> on the 33Ah and 36Ah packs; the 26Ah pack just clears at {n['new_c']['tattu_neo_26ah'].minutes:.1f} min. Not R5 evidence: R5 needs logged useful flight with a 25% reserve.",
             f"<b>R10 gets easier:</b> about {r10:.0f} A continuous instead of about 130 A.",
             "<b>Still a screening model</b>: hover only, original X8 curve, catalog masses.",
         ]

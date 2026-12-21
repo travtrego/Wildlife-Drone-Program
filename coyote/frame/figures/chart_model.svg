@@ -368,14 +368,14 @@ z
    </g>
    <g id="text_21">
     <g id="patch_21">
-     <path d="M 175.126913 30.466107 
-L 208.964257 30.466107 
-L 208.964257 20.806107 
-L 175.126913 20.806107 
+     <path d="M 164.809022 30.466107 
+L 219.282147 30.466107 
+L 219.282147 20.806107 
+L 164.809022 20.806107 
 z
 " style="fill: #ffffff"/>
     </g>
-    <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: middle" x="192.045585" y="27.981107" transform="rotate(-0 192.045585 27.981107)">R5: 20 min</text>
+    <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: middle" x="192.045585" y="27.981107" transform="rotate(-0 192.045585 27.981107)">R5 target: 20 min</text>
    </g>
   </g>
   <g id="axes_2">

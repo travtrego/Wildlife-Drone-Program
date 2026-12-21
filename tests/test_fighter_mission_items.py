@@ -13,7 +13,7 @@ from fighter_vtol.mission.mission_items import (
     global_to_local,
     local_to_global,
 )
-from fighter_vtol.mission.survey_plan import Phase, PlanItem, SurveyArea, plan_survey
+from fighter_vtol.mission.survey_plan import Phase, PlanItem, SurveyArea, SurveyLimits, plan_survey
 
 # Illustrative coordinates only (roughly Narragansett Bay latitude); not a
 # surveyed home point, launch site or approved operating area.
@@ -226,3 +226,86 @@ def test_hand_built_item_beyond_projection_limit_is_refused() -> None:
     items.insert(3, far)
     with pytest.raises(MissionExportError, match="projection limit"):
         build_mission_items(_replace(plan, items), HOME)
+
+
+# --- configured envelope re-checked at export (audit 2026-12-21) ---------------
+# Altitudes are metres relative to PX4 home, not above ground level.
+
+
+def _edited(index, **changes):
+    plan = _plan()
+    items = list(plan.items)
+    items[index] = dataclasses.replace(items[index], **changes)
+    return _replace(plan, items)
+
+
+def _fw_index(plan):
+    return next(i for i, it in enumerate(plan.items) if it.phase is Phase.FW_WAYPOINT)
+
+
+def test_waypoint_moved_beyond_configured_distance_is_refused_at_export() -> None:
+    plan = _plan()
+    i = _fw_index(plan)
+    # 1480 m out plus the turn radius exceeds the 1500 m default; well inside
+    # the 10 km projection limit, so only the envelope check catches it.
+    edited = _edited(i, north_m=1480.0, east_m=0.0)
+    with pytest.raises(MissionExportError, match="including the turn radius"):
+        build_mission_items(edited, HOME)
+
+
+def test_distance_boundary_uses_the_same_padding_as_the_planner() -> None:
+    plan = _plan()
+    i = _fw_index(plan)
+    edge = 1500.0 - plan.turn_radius_m
+    assert build_mission_items(_edited(i, north_m=edge, east_m=0.0), HOME)
+    with pytest.raises(MissionExportError, match="beyond 1500.0 m"):
+        build_mission_items(_edited(i, north_m=edge + 0.5, east_m=0.0), HOME)
+
+
+def test_configured_ceiling_below_120_is_enforced_at_export() -> None:
+    limits = SurveyLimits(max_altitude_m=90.0)
+    plan = _plan()
+    i = _fw_index(plan)
+    assert build_mission_items(_edited(i, altitude_m=90.0), HOME, limits)
+    with pytest.raises(MissionExportError, match="configured ceiling 90.0 m"):
+        build_mission_items(_edited(i, altitude_m=100.0), HOME, limits)
+
+
+@pytest.mark.parametrize(
+    "phase", [Phase.FW_WAYPOINT, Phase.TRANSITION_TO_FW, Phase.TRANSITION_TO_MC]
+)
+def test_fixed_wing_item_below_floor_is_refused_and_says_relative_to_home(phase) -> None:
+    plan = _plan()
+    i = next(k for k, it in enumerate(plan.items) if it.phase is phase)
+    with pytest.raises(MissionExportError, match="relative to home, not terrain"):
+        build_mission_items(_edited(i, altitude_m=39.0), HOME)
+    assert build_mission_items(_edited(i, altitude_m=40.0), HOME)
+
+
+def test_plan_made_with_wider_limits_needs_the_same_limits_at_export() -> None:
+    wide = SurveyLimits(max_distance_from_home_m=5000.0)
+    area = SurveyArea(
+        start_north_m=2000.0,
+        start_east_m=-200.0,
+        line_heading_deg=90.0,
+        line_length_m=400.0,
+        cross_track_width_m=300.0,
+        line_spacing_m=60.0,
+    )
+    plan = plan_survey(area, limits=wide)
+    assert build_mission_items(plan, HOME, wide)
+    with pytest.raises(MissionExportError, match="beyond 1500.0 m"):
+        build_mission_items(plan, HOME)  # defaults are stricter: refused, not clipped
+
+
+@pytest.mark.parametrize("radius", [0.0, -5.0, math.nan, math.inf])
+def test_plan_with_bad_turn_radius_is_refused(radius) -> None:
+    plan = dataclasses.replace(_plan(), turn_radius_m=radius)
+    with pytest.raises(MissionExportError, match="turn radius"):
+        build_mission_items(plan, HOME)
+
+
+def test_planner_output_passes_its_own_envelope() -> None:
+    limits = SurveyLimits(max_altitude_m=100.0, survey_altitude_m=90.0)
+    area = SurveyArea(400.0, -200.0, 90.0, 400.0, 300.0, 60.0)
+    assert build_mission_items(plan_survey(area, limits=limits), HOME, limits)

@@ -36,7 +36,9 @@ from x500.flight.preflight import PreflightRefused
 from x500.flight.px4_limits import Px4LimitsRefused
 from x500.flight.waypoint_mission import MissionCheckError
 
-SCHEMA = "x500-sitl-flight-record/1"
+# /2 (2026-12-21): config and mission sha256/waypoints are null when the run
+# ended before that input was read or parsed.
+SCHEMA = "x500-sitl-flight-record/2"
 
 # What a run record cannot contain; the checklist asks for these by hand.
 NOT_CAPTURED = (
@@ -173,8 +175,8 @@ def build_record(
     revision: dict[str, object],
     config: Any,
     mission_path: Path,
-    mission_sha256: str,
-    waypoints: Sequence[Any],
+    mission_sha256: str | None,
+    waypoints: Sequence[Any] | None,
     mission_limits: Any,
     preflight_limits: Any,
     monitor_settings: Any,

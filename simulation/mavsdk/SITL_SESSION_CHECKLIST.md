@@ -127,6 +127,43 @@ python -m simulation.mavsdk.coyote_ground_sender                            # te
 
 **Update 2026-11-08 (cloud SIH run, [record](../../docs/SITL_VALIDATION_2026-11-08_SIH.md)):** with `--grant-source mavlink` the watch received nothing, although PX4 did forward the command. Use `--grant-source command-link` instead: the watch then listens for the command on PX4 SITL's second onboard link, and the sender prints the companion's reply (`companion ACCEPTED`, `REFUSED` or `NO REPLY`). Repeat BM1–BM4 with it on the laptop's Gazebo setup, and add one grant in POSCTL (expect `REFUSED`). Install the sim extras again first (`pymavlink` was added).
 
+## Part C: Fighter VTOL upload/read-back (optional; separate PX4 start)
+
+Added 2026-12-17 with `vtol_upload_check.py` (unit-tested with fakes only; never run against PX4). It plans the survey in `fighter_vtol_survey_sitl.json`, reads PX4 parameters, uploads the VTOL mission and reads it back. It never arms, starts the mission, commands a transition or sets a parameter. The main unknown it answers: **does MAVSDK's `download_mission` return TAKEOFF / TRANSITION_TO_FW / TRANSITION_TO_MC / LAND as the same items that were uploaded?**
+
+Stop the X500 simulation (Ctrl+C in terminal 1), then start the standard VTOL model *(unverified: target name from PX4 documentation, not built on this setup)*:
+
+~~~bash
+cd ~/src/PX4-Autopilot
+HEADLESS=1 make px4_sitl gz_standard_vtol
+~~~
+
+In terminal 2, record provenance for this part before C1 (needed for any SITL record, even if step 0 was done for Part A):
+
+~~~bash
+git log -1 --oneline                                  # record
+git -C ~/src/PX4-Autopilot rev-parse HEAD             # record
+gz sim --version | head -1                            # record
+~~~
+
+Record `param show VT_TYPE`, `param show FW_AIRSPD_*`, `param show FW_R_LIM`, `param show NAV_LOITER_RAD`, `param show VT_B_DEC_MSS`, `param show GF_*` and `param show RTL_RETURN_ALT` **before** changing anything. Then enable the simulator geofence at the Fighter companion placeholders (1500 m, 120 m). These are **simulator settings**, not values for the Fighter:
+
+~~~text
+param set GF_MAX_HOR_DIST 1500
+param set GF_MAX_VER_DIST 120
+param set GF_ACTION 3
+~~~
+
+Do not change any other parameter to make C2 pass; a refusal is the result to record. Terminal 2:
+
+| # | What to do | Expected output |
+|---|---|---|
+| C1 | `python -m simulation.mavsdk.vtol_upload_check --plan-only` | 29 lines from `vtol_takeoff` to `vtol_land`, turn radius 57.2 m, then `PLAN ONLY: no connection opened`. No PX4 traffic |
+| C2 | `python -m simulation.mavsdk.vtol_upload_check` | `Home ...`, the PX4 values read, then `PASS: 31 VTOL mission items (raw MAVLink) uploaded and read back unchanged, including both transitions (mission not started).` (29 planned items; each transition is a waypoint plus `DO_VTOL_TRANSITION`, uploaded through `MissionRaw` since 2026-12-21.) **If the upload is refused again (`INVALID_ARGUMENT` or another `MissionRawError`), copy the error and the PX4 console lines; PX4 usually names the item. If `REFUSED (VtolReadbackError)` lists raw-item differences, copy every line; that is the finding.** Also record any PX4 mission-feasibility warning after the upload (for example about the takeoff or land item). `REFUSED (VtolPx4LimitsRefused)` lists each contradiction (for example `FW_AIRSPD_TRIM` above the 18 m/s planning airspeed, or `VT_TYPE` not 2) with the values read: copy it and stop |
+| C3 | `commander arm`, then C2 again; then `commander disarm` | `REFUSED (VtolSitlRefused)`: `PX4 armed reads True`; no upload. PX4 may refuse to arm or auto-disarm first; record what happened |
+
+At the end: `param reset GF_MAX_HOR_DIST`, `param reset GF_MAX_VER_DIST`, `param reset GF_ACTION`. This script writes no JSON run record; copy terminal 2 and the ULog checksum.
+
 ## Send back
 
-The `sitl_runs/*.json` files from Part A, the terminal 2 output from every run (especially the Part B summary), the PX4 lines around each event, the three version lines from step 0, the ULog checksums, and whether QGC showed the alerts. I'll turn them into a dated record in `docs/` and fix any assumption that turns out wrong.
+The Part C terminal output and parameter values, if Part C was run. The `sitl_runs/*.json` files from Part A, the terminal 2 output from every run (especially the Part B summary), the PX4 lines around each event, the three version lines from step 0, the ULog checksums, and whether QGC showed the alerts. I'll turn them into a dated record in `docs/` and fix any assumption that turns out wrong.

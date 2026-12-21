@@ -1041,7 +1041,7 @@ def model_chart():
         ax.text(
             ref,
             -0.75,
-            "R5: 20 min" if key == "min" else "Part 107: 55 lb",
+            "R5 target: 20 min" if key == "min" else "Part 107: 55 lb",
             ha="center",
             va="bottom",
             fontsize=7,

@@ -514,3 +514,76 @@ def test_fault_injection_validates_the_base_settings():
 def test_x500_placeholders_can_be_tightened_for_sitl():
     tight = tighten_time_budgets(x500_sitl_monitor_settings(5), max_mission_time_s=20.0)
     assert (tight.max_item_time_s, tight.max_mission_time_s) == (20.0, 20.0)
+
+
+# --- deadlines are checked before a sample is applied (audit 2026-12-21) ------
+# Clock-controlled: every time is explicit. A budget that has exactly elapsed
+# has not run out (the rules use ``>``); one tick later it has.
+
+
+def _fly_items_until(m, last_t):
+    """MISSION mode first seen at 0.5 s; items 0..N-1 each well inside budget."""
+
+    for item, t in enumerate([0.5, 15.0, 30.0, 45.0]):
+        fly_to_item(m, item, t)
+    assert m.status.state is MissionState.IN_PROGRESS
+    assert last_t > 45.0
+
+
+@pytest.mark.parametrize("t, expected", [(60.5, None), (60.6, EndReason.MISSION_TIMEOUT)])
+def test_completion_at_mission_deadline_boundary(t, expected):
+    m = started(max_telemetry_age_s=100.0)
+    _fly_items_until(m, t)
+    status = fly_to_item(m, N, t)
+    if expected is None:
+        assert status.state is MissionState.COMPLETED
+    else:
+        assert status.reason is expected
+        assert status.recommendation is Recommendation.RETURN_TO_LAUNCH
+
+
+@pytest.mark.parametrize("t, expected", [(21.0, None), (21.1, EndReason.ITEM_STALLED)])
+def test_progress_after_item_budget_does_not_reset_the_stall(t, expected):
+    m = started(max_telemetry_age_s=100.0)
+    fly_to_item(m, 1, 1.0)
+    status = fly_to_item(m, 2, t)
+    if expected is None:
+        assert status.state is MissionState.IN_PROGRESS and status.current_item == 2
+    else:
+        assert status.reason is expected
+
+
+@pytest.mark.parametrize("t, expected", [(8.0, None), (8.1, EndReason.MODE_CHANGED)])
+def test_completion_after_final_hold_grace_is_not_accepted(t, expected):
+    m = started(completion_grace_s=3.0, max_telemetry_age_s=100.0)
+    for i, ti in enumerate([1.0, 2.0, 3.0, 4.0]):
+        fly_to_item(m, i, ti)
+    m.update(sample(5.0, mode="HOLD", current=N - 1))
+    status = m.update(sample(t, mode="HOLD", current=N))
+    if expected is None:
+        assert status.state is MissionState.COMPLETED
+    else:
+        assert status.reason is expected
+        assert status.recommendation is Recommendation.NONE
+
+
+@pytest.mark.parametrize("t, expected", [(5.0, None), (5.1, EndReason.START_TIMEOUT)])
+def test_first_mission_sample_after_start_timeout_is_not_a_start(t, expected):
+    m = started(max_telemetry_age_s=100.0)
+    status = m.update(sample(t, current=0))
+    if expected is None:
+        assert status.state is MissionState.IN_PROGRESS
+    else:
+        assert status.reason is expected
+
+
+@pytest.mark.parametrize(
+    "mode, reason",
+    [("POSCTL", EndReason.PILOT_TAKEOVER), ("RETURN_TO_LAUNCH", EndReason.PX4_RECOVERY_MODE)],
+)
+def test_pilot_or_px4_mode_still_wins_after_a_deadline(mode, reason):
+    m = started(max_telemetry_age_s=100.0)
+    _fly_items_until(m, 70.0)
+    status = m.update(sample(70.0, mode=mode, current=N - 1))
+    assert status.reason is reason
+    assert status.recommendation is Recommendation.NONE

@@ -72,7 +72,7 @@ Two groups. **Read by the code** are the parameters [`px4_limits.py`](../x500/fl
 
 | Parameter | Why the companion design depends on it | What to check | X500 value | Source / reference |
 |---|---|---|---|---|
-| `NAV_DLL_ACT`, `COM_DL_LOSS_T` | The mission monitor and return watch end `TELEMETRY_STALE` and send **nothing**; PX4's data-link-loss failsafe owns the aircraft | `NAV_DLL_ACT` not Disabled; action chosen by the owner | | |
+| `NAV_DLL_ACT`, `COM_DL_LOSS_T` | The mission monitor and return watch end `TELEMETRY_STALE` and send **nothing**. PX4's data-link-loss failsafe acts only when PX4 loses its **last ground station**; if the companion's telemetry goes stale while QGC still sees PX4, no PX4 failsafe is expected and the aircraft keeps flying the mission with no companion watching, so the pilot or QGC must act (audit 2026-12-21; SITL rows A7a/A7b in the [run sheet](X500_SITL_PART_A_RUN_SHEET.md)) | `NAV_DLL_ACT` not Disabled; action chosen by the owner | | |
 | `NAV_RCL_ACT`, `COM_RC_LOSS_T` | Pilot authority; the companion yields to pilot modes | Action chosen by the owner; bench B9 observed | | |
 | `COM_FAIL_ACT_T` | Delay before a failsafe action (pilot can override during it) | Value recorded; adds to observed failsafe times | | |
 | `COM_LOW_BAT_ACT`, `BAT_CRIT_THR`, `BAT_EMERGEN_THR` *(threshold names not checked)* | The companion battery minimum is a launch gate only; PX4 handles battery in flight | Action chosen by the owner; thresholds ordered low > critical > emergency | | |
