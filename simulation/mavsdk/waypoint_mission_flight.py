@@ -63,6 +63,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import sys
 import time
 from collections.abc import Callable
@@ -76,7 +77,7 @@ from simulation.mavsdk.smoke_mission import (
     _wait_for_connection,
     _wait_for_health,
 )
-from simulation.mavsdk.waypoint_upload_check import _read_home, load_waypoints
+from simulation.mavsdk.waypoint_upload_check import _read_home, parse_waypoints
 from x500.flight.mission_monitor import (
     EndReason,
     MissionExecutionMonitor,
@@ -361,34 +362,45 @@ def main(
             record_dir = flight_record.prepare_record_dir(args.record_dir)
     except (ValueError, OSError) as exc:
         raise SystemExit(f"Refused run-record option: {exc}") from exc
-    config = load_sitl_config(args.config)
-    waypoints = load_waypoints(args.mission)
     injecting = args.inject_item_budget_s is not None or args.inject_mission_budget_s is not None
-    try:
-        settings_for = fault_injected_settings_for(
-            x500_sitl_monitor_settings, args.inject_item_budget_s, args.inject_mission_budget_s
-        )
-    except ValueError as exc:
-        raise SystemExit(f"Refused fault-injection budget: {exc}") from exc
-
     lines: list[str] = []
 
     def emit(line: str) -> None:
         print(line)
         lines.append(line)
 
-    if injecting:
-        injected = settings_for(len(waypoints))
-        emit(
-            "SITL FAULT INJECTION: monitor budgets item "
-            f"{injected.max_item_time_s:g} s, mission {injected.max_mission_time_s:g} s "
-            "(shortened placeholders). Expected: item_stalled or mission_timeout, "
-            "RTL requested, return watch landed. This run cannot PASS."
-        )
+    # Everything from reading the inputs onwards is inside the try, so a
+    # missing or malformed config/mission file, or a refused fault-injection
+    # budget, is still recorded once the record directory has been accepted
+    # (audit 2026-12-21). The mission file is read once: the checksum in the
+    # record is of exactly the bytes that were parsed and flown.
+    config: SitlMissionConfig | None = None
+    waypoints: list[LocalWaypoint] | None = None
+    mission_sha256: str | None = None
+    settings_for: Callable[[int], MonitorSettings] | None = None
     started_utc = now()
     result: FlightResult | None = None
     error: BaseException | None = None
     try:
+        config = load_sitl_config(args.config)
+        mission_bytes = Path(args.mission).read_bytes()
+        mission_sha256 = hashlib.sha256(mission_bytes).hexdigest()
+        waypoints = parse_waypoints(mission_bytes.decode("utf-8"))
+        try:
+            settings_for = fault_injected_settings_for(
+                x500_sitl_monitor_settings, args.inject_item_budget_s, args.inject_mission_budget_s
+            )
+        except ValueError as exc:
+            error = exc
+            raise SystemExit(f"Refused fault-injection budget: {exc}") from exc
+        if injecting:
+            injected = settings_for(len(waypoints))
+            emit(
+                "SITL FAULT INJECTION: monitor budgets item "
+                f"{injected.max_item_time_s:g} s, mission {injected.max_mission_time_s:g} s "
+                "(shortened placeholders). Expected: item_stalled or mission_timeout, "
+                "RTL requested, return watch landed. This run cannot PASS."
+            )
         result = asyncio.run(
             flight(config, waypoints, X500_SITL_MISSION_LIMITS, settings_for, emit=emit)
         )
@@ -406,6 +418,7 @@ def main(
                 ended_utc=now(),
                 config=config,
                 mission_path=args.mission,
+                mission_sha256=mission_sha256,
                 waypoints=waypoints,
                 settings_for=settings_for,
                 injecting=injecting,
@@ -437,26 +450,32 @@ def _write_run_record(
     record_dir: Path,
     *,
     mission_path: Path,
-    waypoints: list[LocalWaypoint],
-    settings_for: Callable[[int], MonitorSettings],
+    mission_sha256: str | None,
+    waypoints: list[LocalWaypoint] | None,
+    settings_for: Callable[[int], MonitorSettings] | None,
     **fields: Any,
 ) -> None:
     """Write the run record; a failure to write is reported, never raised.
 
     Runs in ``finally`` so a refusal, error or Ctrl+C is still recorded, and
-    must not hide the exception that ended the run.
+    must not hide the exception that ended the run. ``mission_sha256`` is the
+    hash of the bytes read at the start; the file is not read again here, so
+    a file changed or deleted during the run cannot change or lose the record.
+    ``None`` values mean the run ended before that input was read or parsed.
     """
 
-    try:
-        # One mission item per waypoint (build_mission_items); an empty mission
-        # is refused before this and has no monitor settings to record.
-        monitor_settings = settings_for(len(waypoints))
-    except ValueError:
-        monitor_settings = None
+    monitor_settings = None
+    if settings_for is not None and waypoints is not None:
+        try:
+            # One mission item per waypoint (build_mission_items); an empty
+            # mission is refused and has no monitor settings to record.
+            monitor_settings = settings_for(len(waypoints))
+        except ValueError:
+            monitor_settings = None
     try:
         record = flight_record.build_record(
             mission_path=mission_path,
-            mission_sha256=flight_record.file_sha256(mission_path),
+            mission_sha256=mission_sha256,
             waypoints=waypoints,
             mission_limits=X500_SITL_MISSION_LIMITS,
             preflight_limits=X500_SITL_PREFLIGHT_LIMITS,
