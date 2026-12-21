@@ -1,0 +1,10 @@
+{
+  "survey_area": {
+    "start_north_m": 400.0,
+    "start_east_m": -200.0,
+    "line_heading_deg": 90.0,
+    "line_length_m": 400.0,
+    "cross_track_width_m": 300.0,
+    "line_spacing_m": 60.0
+  }
+}
