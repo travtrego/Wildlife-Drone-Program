@@ -20,6 +20,7 @@ from fighter_vtol.mission.upload import VtolReadbackError
 from shared.autonomy.sitl import SitlMissionConfig
 from simulation.mavsdk import vtol_upload_check as check
 from simulation.mavsdk.vtol_upload_check import (
+    MISSION_MAY_HAVE_CHANGED,
     VtolSitlRefused,
     load_survey_area,
     main,
@@ -282,7 +283,90 @@ def test_refusal_lines_list_reasons_and_px4_values() -> None:
     assert lines[1] == "  - PX4 GF_MAX_HOR_DIST = 0"
     assert '"GF_MAX_HOR_DIST": 0.0' in lines[2]
     readback = refusal_lines(VtolReadbackError(["item 1 vehicle action NONE"]))
-    assert readback[1] == "  - item 1 vehicle action NONE"
+    assert "nothing further was sent" not in readback[0]
+    assert readback[1] == MISSION_MAY_HAVE_CHANGED
+    assert readback[2] == "  - item 1 vehicle action NONE"
+
+
+# --- state re-checked right before upload; honest messages after upload ----------
+# (audit 2026-12-21)
+
+
+def _changing(*values):
+    """A telemetry stream whose first value differs per subscription."""
+
+    calls = iter(values)
+
+    def factory():
+        value = next(calls)
+
+        async def generate():
+            yield value
+
+        return generate()
+
+    return factory
+
+
+@pytest.mark.parametrize("stream", ["armed", "in_air"])
+def test_state_change_after_param_reads_refuses_before_upload(stream) -> None:
+    drone = FakeDrone()
+    setattr(drone.telemetry, stream, _changing(False, True))  # 1st check ok, 2nd not
+    with pytest.raises(VtolSitlRefused, match=f"{stream} reads True"):
+        _run(drone)
+    assert drone.sent() == []
+    assert any(c.startswith("param ") for c in drone.calls)  # second check came after params
+
+
+def test_second_state_check_is_immediately_before_upload() -> None:
+    drone = FakeDrone()
+    armed = drone.telemetry.armed
+    checked_at: list[int] = []  # number of recorded calls when armed was read
+
+    def tracking():
+        checked_at.append(len(drone.calls))
+        return armed()
+
+    drone.telemetry.armed = tracking
+    _run(drone)
+    upload_at = drone.calls.index("upload")
+    last_param = max(i for i, c in enumerate(drone.calls) if c.startswith("param "))
+    assert len(checked_at) == 2
+    assert checked_at[0] <= min(i for i, c in enumerate(drone.calls) if c.startswith("param "))
+    # Second read after every parameter read, with no other call before the upload.
+    assert last_param < checked_at[1] == upload_at
+
+
+def test_readback_mismatch_warns_that_the_mission_may_have_changed() -> None:
+    def drop(items):
+        items[1].vehicle_action = _VehicleAction.NONE
+        return items
+
+    lines: list[str] = []
+    with pytest.raises(VtolReadbackError):
+        _run(FakeDrone(tamper=drop), lines=lines)
+    assert lines[-1] == MISSION_MAY_HAVE_CHANGED
+
+
+def test_upload_transport_error_warns_that_the_mission_may_have_changed() -> None:
+    drone = FakeDrone()
+
+    async def broken(plan):
+        drone.calls.append("upload")
+        raise RuntimeError("MissionError: TIMEOUT")
+
+    drone.mission.upload_mission = broken
+    lines: list[str] = []
+    with pytest.raises(RuntimeError, match="TIMEOUT"):
+        _run(drone, lines=lines)
+    assert lines[-1] == MISSION_MAY_HAVE_CHANGED
+
+
+def test_refusal_before_upload_does_not_claim_the_mission_changed() -> None:
+    lines: list[str] = []
+    with pytest.raises(VtolSitlRefused):
+        _run(FakeDrone(armed=(True,)), lines=lines)
+    assert MISSION_MAY_HAVE_CHANGED not in lines
 
 
 def _write(tmp_path, payload) -> str:

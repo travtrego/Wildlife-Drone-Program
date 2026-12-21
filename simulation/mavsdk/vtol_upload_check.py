@@ -15,9 +15,14 @@ What it does, in order, stopping at the first refusal:
 5. Reads the PX4 parameters in ``VTOL_PX4_LIMIT_PARAMS`` once each (read-only)
    and refuses when the plan contradicts them
    (``fighter_vtol.mission.px4_limits``).
-6. Builds global mission items from PX4 home, uploads them, downloads the
-   mission back and refuses on any difference in count, order, position,
+6. Builds global mission items from PX4 home, checks again that PX4 reports
+   disarmed and on the ground immediately before the upload, uploads, downloads
+   the mission back and refuses on any difference in count, order, position,
    altitude, fly-through flag or vehicle action (``fighter_vtol.mission.upload``).
+   The second state check narrows the window but is **not atomic**: PX4 could
+   still arm between that check and the upload. After an upload has started,
+   any failure says so: the simulator's stored mission may already have been
+   replaced.
 
 It never arms, starts the mission, commands a transition, changes mode or sets
 a parameter. PASS means PX4 accepted the mission and returned the same items,
@@ -223,13 +228,30 @@ async def run_vtol_upload_check(
     report: VtolPx4LimitReport = require_vtol_px4_limits_consistent(values, plan, model, limits)
     out("PX4 parameters read (read-only): " + json.dumps(dict(report.values), sort_keys=True))
 
-    specs = build_mission_items(plan, home)
-    count = await upload_and_verify_vtol(drone, specs, home, mission_module)
+    specs = build_mission_items(plan, home)  # pass `limits` once PR #54 is on main
+    # Again immediately before the upload (audit 2026-12-21): the first check
+    # came before the parameter reads. Narrows the window; not atomic.
+    await require_disarmed_on_ground(drone, config.health_timeout_s)
+    out("Disarmed and on the ground (re-checked); uploading ...")
+    try:
+        count = await upload_and_verify_vtol(drone, specs, home, mission_module)
+    except VtolUploadRefused:
+        raise  # refused before anything was sent
+    except BaseException:
+        out(MISSION_MAY_HAVE_CHANGED)
+        raise
     out(
         f"PASS: {count} VTOL mission items uploaded and read back unchanged, including "
         f"vehicle actions (mission not started)."
     )
     return VtolUploadCheckResult(home=home, item_count=count, px4_values=dict(report.values))
+
+
+MISSION_MAY_HAVE_CHANGED = (
+    "WARNING: the upload was started, so PX4's stored mission may already have been "
+    "replaced and may match neither the plan nor what it held before. Do not start it; "
+    "re-run this check or clear the mission in QGroundControl."
+)
 
 
 _REFUSALS = (
@@ -245,7 +267,14 @@ def refusal_lines(error: BaseException) -> list[str]:
     """Human-readable lines for a known refusal (one per reason)."""
 
     reasons = getattr(error, "reasons", None) or getattr(error, "mismatches", None)
-    lines = [f"REFUSED ({type(error).__name__}): nothing further was sent."]
+    if isinstance(error, VtolReadbackError):
+        # The upload happened; only the read-back disagreed.
+        lines = [
+            f"REFUSED ({type(error).__name__}): read-back differs from the plan.",
+            MISSION_MAY_HAVE_CHANGED,
+        ]
+    else:
+        lines = [f"REFUSED ({type(error).__name__}): nothing further was sent."]
     lines.extend(f"  - {reason}" for reason in (reasons or (str(error),)))
     values = getattr(error, "values", None)
     if isinstance(error, VtolPx4LimitsRefused) and values is not None:
