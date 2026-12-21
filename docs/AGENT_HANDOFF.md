@@ -9,7 +9,7 @@ Tuna's read-only audit of main through 2026-12-21 (no commits, no SITL or hardwa
 | # | Finding | Disposition |
 |---|---|---|
 | 1 | Coyote: a silent command link can leave a grant active | **Confirmed by source review; handoff only**, see the next entry. No code changed |
-| 2 | Coyote endurance: predicted hover presented as R5 | Confirmed: the model table's column read `R5 >= 20 min`. Relabelled as a screening prediction in a separate Coyote PR (owner review); no numbers changed |
+| 2 | Coyote endurance: predicted hover presented as R5 | Confirmed: the model table's column read `R5 >= 20 min`. Relabelled as a screening prediction in #56 (owner review); no numbers changed |
 | 3 | Storage text still "pending" | Confirmed in [STATUS.md](STATUS.md); fixed here. Schema, backups, review tool remain open |
 | 4 | #50 frame decision is not frame validation | Agreed; nothing to change in #50. Its CI result is Python checks only. The procurement hold stands, with the one exception #50 records (one fold joint and one arm tube may be bought to measure) |
 | 5 | X500 monitor accepts late completion/landing/disarm | Confirmed (tests fail on main); fixed in #52 with boundary tests. Pilot/PX4 modes still win over deadlines |
