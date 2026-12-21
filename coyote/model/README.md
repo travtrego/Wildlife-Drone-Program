@@ -32,9 +32,11 @@ Profiles: `screening` (120 W load, 80% usable, no margin; reproduces ENGINEERING
 
 ## Current output (2026-10-18)
 
+**These are predictions, not qualification** (column relabelled 2026-12-21 after an audit; numbers unchanged). R5 asks for at least 20 minutes of *useful* flight with all hardware installed and landing with at least 25% battery remaining, shown by logged hover/mission tests ([DECISIONS.md](../DECISIONS.md)). The model predicts hover only, uses the *original X8* power curve as a stand-in for the X8 G2 in the decision scenario, and lacks battery-current ratings for most packs (R10 `unknown`). A "yes" in the last column means only that the hover prediction reaches 20 minutes.
+
 Decisions applied, `conservative` profile:
 
-| Battery | Takeoff mass | Under 55 lb (R9) | Hover power | Hover current | Current rule (R10) | Minutes | R5 >= 20 min |
+| Battery | Takeoff mass | Under 55 lb (R9) | Hover power | Hover current | Current rule (R10) | Predicted hover minutes | Prediction >= 20 min (not R5 evidence) |
 |---|---:|---|---:|---:|---|---:|---|
 | Tattu 12S 22Ah semi-solid | 22.627 kg (49.9 lb) | yes | 2.458 kW | 55 A | NO | 16.7 | NO |
 | Tattu Neo 26Ah 12S | 23.386 kg (51.6 lb) | yes | 2.564 kW | 58 A | unknown | 18.9 | NO |
@@ -44,7 +46,7 @@ Decisions applied, `conservative` profile:
 
 Decisions applied, `screening` profile:
 
-| Battery | Takeoff mass | Under 55 lb (R9) | Hover power | Hover current | Current rule (R10) | Minutes | R5 >= 20 min |
+| Battery | Takeoff mass | Under 55 lb (R9) | Hover power | Hover current | Current rule (R10) | Predicted hover minutes | Prediction >= 20 min (not R5 evidence) |
 |---|---:|---|---:|---:|---|---:|---|
 | Tattu 12S 22Ah semi-solid | 21.977 kg (48.5 lb) | yes | 2.122 kW | 48 A | NO | 22.1 | n/a |
 | Tattu Neo 26Ah 12S | 22.736 kg (50.1 lb) | yes | 2.219 kW | 50 A | unknown | 25.0 | n/a |
