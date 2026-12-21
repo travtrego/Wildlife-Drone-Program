@@ -17,6 +17,29 @@ Evidence classes: §1 is **local software checks** (unit tests, lint, compile). 
 | Gazebo | Gazebo Sim 8.15.0 |
 | ULogs, JSON records, console | Kept on the laptop, outside Git; checksums recorded there and not transcribed here |
 
+## Provenance still missing (required by AGENTS.md)
+
+**This record is incomplete.** AGENTS.md requires every SITL record to give the commands, the ULog names and their SHA-256. Those are in Codex's laptop report and have not been handed over, so they are not here. Until this table is filled in from that report, the observations below cannot be matched to logs, and they are not evidence for STATUS or VALIDATION. Do not fill a cell from the run sheet or from memory: transcribe only what the laptop report shows.
+
+| Row / label | Exact command as run | ULog file name | ULog SHA-256 | JSON record file and `outcome` |
+|---|---|---|---|---|
+| A0 | | | | |
+| A8 | | | | |
+| A3 | | | | |
+| A5 | | | | |
+| A4 | | | | |
+| A1 | | | | |
+| A1-2 | | | | |
+| A2 | | | | |
+| A2-2 | | | | |
+| A6 | | | | |
+| A7a | | | | |
+| A7b | | | | |
+| C1 | | — (no connection) | — | — |
+| C2 | | | | — |
+| C3 | | | | — |
+| PX4 start, each restart | | — | — | — |
+
 ## 1. Local software checks
 
 - Each of `main` `8830900`, #52 `cdde8e5`, #53 `efce4b9`, #55 `bc4cfb6` and #49 `f3c812c` passed ruff, compileall and pytest in its own checkout.
