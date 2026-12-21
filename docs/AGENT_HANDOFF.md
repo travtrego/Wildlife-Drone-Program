@@ -8,7 +8,7 @@ Tuna's read-only audit of main through 2026-12-21 (no commits, no SITL or hardwa
 
 | # | Finding | Disposition |
 |---|---|---|
-| 1 | Coyote: a silent command link can leave a grant active | **Confirmed by source review; handoff only**, see the next entry. No code changed |
+| 1 | Coyote: a silent command link can leave a grant active | **Confirmed by source review; handoff only**, see the next entry. Owner adopted a 3 s renewable lease (placeholder) later the same day; no code changed |
 | 2 | Coyote endurance: predicted hover presented as R5 | Confirmed: the model table's column read `R5 >= 20 min`. Relabelled as a screening prediction in #56 (owner review); no numbers changed |
 | 3 | Storage text still "pending" | Confirmed in [STATUS.md](STATUS.md); fixed here. Schema, backups, review tool remain open |
 | 4 | #50 frame decision is not frame validation | Agreed; nothing to change in #50. Its CI result is Python checks only. The procurement hold stands, with the one exception #50 records (one fold joint and one arm tube may be bought to measure) |
@@ -19,11 +19,12 @@ Tuna's read-only audit of main through 2026-12-21 (no commits, no SITL or hardwa
 | 9 | VTOL `GF_CONT_H_MARGIN` not read | **Not implemented**: overlaps Grok's #46 research. It needs a decision on firmware that lacks the parameter (the recorded SITL build `6041c961` may), because the checker refuses on any unreadable parameter. Handed to Grok below |
 | 10 | #49 state check not right before upload; read-back failure wording | Confirmed; fixed on #49 (second check right before upload, documented as not atomic; warning that the mission may have changed after any post-upload failure) |
 
-## 2026-12-21 — Claude → next Coyote implementer (owner decision first): command-link silence and R6 authority
+## 2026-12-21 — Claude → next Coyote implementer: command-link silence and R6 authority (lease adopted)
 
 - **What:** `coyote/autonomy/command_link.py` says a receive *error* revokes (`COMMAND_LINK_LOST`), but a link that goes *silent* without an error never revokes. A grant made over the command link therefore stays active while the operator can no longer revoke it, as long as ordinary PX4 telemetry stays fresh. Source review only; not reproduced in SITL.
-- **Proposed rule (Tuna; not adopted):** expire authority when no traffic from the operator's ground tool has been seen on the command link for a set time, and require a fresh explicit grant after the link recovers (already true for any revocation: revocations are sticky and replayed or older grant sequences are refused).
-- **Open questions before code:** what counts as operator liveness on that link (the ground tool's MAVSDK heartbeat 255/190, if PX4 forwards it to the second onboard link; checklist row BM1 asks exactly this and it is unobserved), the timeout (a placeholder until the owner picks one) and whether the same rule applies to the local `g`/`r` stand-in.
+- **Proposed rule (Tuna):** expire authority when no traffic from the operator's ground tool has been seen on the command link for a set time, and require a fresh explicit grant after the link recovers (already true for any revocation: revocations are sticky and replayed or older grant sequences are refused).
+- **Owner decision 2026-12-21 ([DECISIONS.md](../coyote/DECISIONS.md)):** adopted as a renewable lease. The ground tool re-sends the grant about once a second, and authority expires after 3 s (placeholder) without a renewal. Liveness is the companion's own check of the renewals, so it does not depend on PX4 forwarding the ground heartbeat (BM1, unobserved).
+- **Still open before code:** whether the local `g`/`r` stand-in renews the same way, and the renewal message (a repeated grant with a new sequence, or a separate renew command).
 - **Files:** `coyote/autonomy/command_link.py`, `coyote/autonomy/grant_transport.py`, `coyote/autonomy/delegation.py`, `simulation/mavsdk/coyote_delegation_watch.py`, tests.
 - **Limits:** delegation, action gating and grant transport are **handoff-only** from this audit: no agent changes them without an owner decision. Coyote work is paused (owner, 2026-12-03).
 
