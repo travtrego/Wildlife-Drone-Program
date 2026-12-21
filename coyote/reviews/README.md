@@ -12,6 +12,12 @@ The text identifies itself as a Claude desk review of `Coyote_Full_Platform_Repo
 
 [DECISIONS.md](../DECISIONS.md#review-proposals--owner-dispositions-2026-10-18) owns the live P1–P6 dispositions; the owner decided all six on 2026-10-18 (P1, P3, P4, P5 adopted; P2 adopted as a model input; P6 not applicable). This register does not create a second decision list.
 
+### Frame context after 2026-12-20
+
+The October 15 review assumed the EFT E616P frame. On 2026-12-20 the owner replaced it with the custom Coyote-1700 frame ([frame/README.md](../frame/README.md)). The review is preserved as received; its E616P-specific geometry and mass findings are historical. Its X8/X8 G2, motor-out, camera-fit, endurance and identification claims below still apply.
+
+The Coyote-1700 airframe proposal (Rev A sent to the owner, Rev B in [frame/docs/](../frame/docs/)) is Claude design work requested by the owner, not an independent review, and is not registered here as one.
+
 ## Claims requiring further evidence
 
 - Original X8 versus X8 G2 identity, mass and thrust/power curve.

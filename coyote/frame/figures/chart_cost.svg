@@ -1,0 +1,467 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="499.076055pt" height="232.064pt" viewBox="0 0 499.076055 232.064" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M -0 232.064 
+L 499.076055 232.064 
+L 499.076055 0 
+L -0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 110.531406 201.024 
+L 489.971406 201.024 
+L 489.971406 1.44 
+L 110.531406 1.44 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 110.531406 201.024 
+L 110.531406 1.44 
+" clip-path="url(#p1700c69491)" style="fill: none; stroke: #d9dde1; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2">
+      <defs>
+       <path id="m246d2e5429" d="M 0 0 
+L 0 3.5 
+" style="stroke: #5b6670; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m246d2e5429" x="110.531406" y="201.024" style="fill: #5b6670; stroke: #5b6670; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 7.5px; font-family: 'Fira Sans'; text-anchor: middle; fill: #5b6670" x="110.531406" y="215.0365" transform="rotate(-0 110.531406 215.0365)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 173.771406 201.024 
+L 173.771406 1.44 
+" clip-path="url(#p1700c69491)" style="fill: none; stroke: #d9dde1; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#m246d2e5429" x="173.771406" y="201.024" style="fill: #5b6670; stroke: #5b6670; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 7.5px; font-family: 'Fira Sans'; text-anchor: middle; fill: #5b6670" x="173.771406" y="215.0365" transform="rotate(-0 173.771406 215.0365)">200</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 237.011406 201.024 
+L 237.011406 1.44 
+" clip-path="url(#p1700c69491)" style="fill: none; stroke: #d9dde1; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#m246d2e5429" x="237.011406" y="201.024" style="fill: #5b6670; stroke: #5b6670; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 7.5px; font-family: 'Fira Sans'; text-anchor: middle; fill: #5b6670" x="237.011406" y="215.0365" transform="rotate(-0 237.011406 215.0365)">400</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 300.251406 201.024 
+L 300.251406 1.44 
+" clip-path="url(#p1700c69491)" style="fill: none; stroke: #d9dde1; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#m246d2e5429" x="300.251406" y="201.024" style="fill: #5b6670; stroke: #5b6670; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 7.5px; font-family: 'Fira Sans'; text-anchor: middle; fill: #5b6670" x="300.251406" y="215.0365" transform="rotate(-0 300.251406 215.0365)">600</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 363.491406 201.024 
+L 363.491406 1.44 
+" clip-path="url(#p1700c69491)" style="fill: none; stroke: #d9dde1; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#m246d2e5429" x="363.491406" y="201.024" style="fill: #5b6670; stroke: #5b6670; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 7.5px; font-family: 'Fira Sans'; text-anchor: middle; fill: #5b6670" x="363.491406" y="215.0365" transform="rotate(-0 363.491406 215.0365)">800</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 426.731406 201.024 
+L 426.731406 1.44 
+" clip-path="url(#p1700c69491)" style="fill: none; stroke: #d9dde1; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#m246d2e5429" x="426.731406" y="201.024" style="fill: #5b6670; stroke: #5b6670; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 7.5px; font-family: 'Fira Sans'; text-anchor: middle; fill: #5b6670" x="426.731406" y="215.0365" transform="rotate(-0 426.731406 215.0365)">1000</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_13">
+      <path d="M 489.971406 201.024 
+L 489.971406 1.44 
+" clip-path="url(#p1700c69491)" style="fill: none; stroke: #d9dde1; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14">
+      <g>
+       <use xlink:href="#m246d2e5429" x="489.971406" y="201.024" style="fill: #5b6670; stroke: #5b6670; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="font-size: 7.5px; font-family: 'Fira Sans'; text-anchor: middle; fill: #5b6670" x="489.971406" y="215.0365" transform="rotate(-0 489.971406 215.0365)">1200</text>
+     </g>
+    </g>
+    <g id="text_8">
+     <text style="font-size: 8px; font-family: 'Fira Sans'; text-anchor: middle; fill: #5b6670" x="300.251406" y="228.504" transform="rotate(-0 300.251406 228.504)">USD before contingency (dot = likely, bar = low to high)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_15">
+      <defs>
+       <path id="m2b0fed90dc" d="M 0 0 
+L -3.5 0 
+" style="stroke: #5b6670; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m2b0fed90dc" x="110.531406" y="191.952" style="fill: #5b6670; stroke: #5b6670; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 7.5px; font-family: 'Fira Sans'; text-anchor: end; fill: #5b6670" x="103.531406" y="195.45825" transform="rotate(-0 103.531406 195.45825)">Load-test kit</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_16">
+      <g>
+       <use xlink:href="#m2b0fed90dc" x="110.531406" y="175.457455" style="fill: #5b6670; stroke: #5b6670; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="font-size: 7.5px; font-family: 'Fira Sans'; text-anchor: end; fill: #5b6670" x="103.531406" y="178.963705" transform="rotate(-0 103.531406 178.963705)">Dampers, masts, standoffs</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_17">
+      <g>
+       <use xlink:href="#m2b0fed90dc" x="110.531406" y="158.962909" style="fill: #5b6670; stroke: #5b6670; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 7.5px; font-family: 'Fira Sans'; text-anchor: end; fill: #5b6670" x="103.531406" y="162.469159" transform="rotate(-0 103.531406 162.469159)">Fit-check cut set</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_18">
+      <g>
+       <use xlink:href="#m2b0fed90dc" x="110.531406" y="142.468364" style="fill: #5b6670; stroke: #5b6670; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_12">
+      <text style="font-size: 7.5px; font-family: 'Fira Sans'; text-anchor: end; fill: #5b6670" x="103.531406" y="145.974614" transform="rotate(-0 103.531406 145.974614)">Labels + torque screwdriver</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_19">
+      <g>
+       <use xlink:href="#m2b0fed90dc" x="110.531406" y="125.973818" style="fill: #5b6670; stroke: #5b6670; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_13">
+      <text style="font-size: 7.5px; font-family: 'Fira Sans'; text-anchor: end; fill: #5b6670" x="103.531406" y="129.480068" transform="rotate(-0 103.531406 129.480068)">25 mm and 16 mm tubes</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_20">
+      <g>
+       <use xlink:href="#m2b0fed90dc" x="110.531406" y="109.479273" style="fill: #5b6670; stroke: #5b6670; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_14">
+      <text style="font-size: 7.5px; font-family: 'Fira Sans'; text-anchor: end; fill: #5b6670" x="103.531406" y="112.985523" transform="rotate(-0 103.531406 112.985523)">Printed brackets, jigs, canopy</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_21">
+      <g>
+       <use xlink:href="#m2b0fed90dc" x="110.531406" y="92.984727" style="fill: #5b6670; stroke: #5b6670; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_15">
+      <text style="font-size: 7.5px; font-family: 'Fira Sans'; text-anchor: end; fill: #5b6670" x="103.531406" y="96.490977" transform="rotate(-0 103.531406 96.490977)">Fasteners, straps, sled rails</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_22">
+      <g>
+       <use xlink:href="#m2b0fed90dc" x="110.531406" y="76.490182" style="fill: #5b6670; stroke: #5b6670; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_16">
+      <text style="font-size: 7.5px; font-family: 'Fira Sans'; text-anchor: end; fill: #5b6670" x="103.531406" y="79.996432" transform="rotate(-0 103.531406 79.996432)">Clamps and tees</text>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_23">
+      <g>
+       <use xlink:href="#m2b0fed90dc" x="110.531406" y="59.995636" style="fill: #5b6670; stroke: #5b6670; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_17">
+      <text style="font-size: 7.5px; font-family: 'Fira Sans'; text-anchor: end; fill: #5b6670" x="103.531406" y="63.501886" transform="rotate(-0 103.531406 63.501886)">Arm tubes, 40x36 mm (7)</text>
+     </g>
+    </g>
+    <g id="ytick_10">
+     <g id="line2d_24">
+      <g>
+       <use xlink:href="#m2b0fed90dc" x="110.531406" y="43.501091" style="fill: #5b6670; stroke: #5b6670; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_18">
+      <text style="font-size: 7.5px; font-family: 'Fira Sans'; text-anchor: end; fill: #5b6670" x="103.531406" y="47.007341" transform="rotate(-0 103.531406 47.007341)">Fold joints, RJX3763 (7)</text>
+     </g>
+    </g>
+    <g id="ytick_11">
+     <g id="line2d_25">
+      <g>
+       <use xlink:href="#m2b0fed90dc" x="110.531406" y="27.006545" style="fill: #5b6670; stroke: #5b6670; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_19">
+      <text style="font-size: 7.5px; font-family: 'Fira Sans'; text-anchor: end; fill: #5b6670" x="103.531406" y="30.512795" transform="rotate(-0 103.531406 30.512795)">Deck and tray plates, 2 mm (5)</text>
+     </g>
+    </g>
+    <g id="ytick_12">
+     <g id="line2d_26">
+      <g>
+       <use xlink:href="#m2b0fed90dc" x="110.531406" y="10.512" style="fill: #5b6670; stroke: #5b6670; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_20">
+      <text style="font-size: 7.5px; font-family: 'Fira Sans'; text-anchor: end; fill: #5b6670" x="103.531406" y="14.01825" transform="rotate(-0 103.531406 14.01825)">Center plates, 3 mm (2)</text>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_27">
+    <path d="M 129.503406 191.952 
+L 148.475406 191.952 
+" clip-path="url(#p1700c69491)" style="fill: none; stroke: #257de0; stroke-opacity: 0.28; stroke-width: 5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_28">
+    <defs>
+     <path id="me1a59dbe18" d="M 0 3.25 
+C 0.86191 3.25 1.688635 2.907559 2.298097 2.298097 
+C 2.907559 1.688635 3.25 0.86191 3.25 0 
+C 3.25 -0.86191 2.907559 -1.688635 2.298097 -2.298097 
+C 1.688635 -2.907559 0.86191 -3.25 0 -3.25 
+C -0.86191 -3.25 -1.688635 -2.907559 -2.298097 -2.298097 
+C -2.907559 -1.688635 -3.25 -0.86191 -3.25 0 
+C -3.25 0.86191 -2.907559 1.688635 -2.298097 2.298097 
+C -1.688635 2.907559 -0.86191 3.25 0 3.25 
+z
+" style="stroke: #ffffff; stroke-width: 1.2"/>
+    </defs>
+    <g clip-path="url(#p1700c69491)">
+     <use xlink:href="#me1a59dbe18" x="138.989406" y="191.952" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="line2d_29">
+    <path d="M 138.660558 175.457455 
+L 144.30789 175.457455 
+" clip-path="url(#p1700c69491)" style="fill: none; stroke: #257de0; stroke-opacity: 0.28; stroke-width: 5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_30">
+    <g clip-path="url(#p1700c69491)">
+     <use xlink:href="#me1a59dbe18" x="141.512682" y="175.457455" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="line2d_31">
+    <path d="M 129.503406 158.962909 
+L 157.961406 158.962909 
+" clip-path="url(#p1700c69491)" style="fill: none; stroke: #257de0; stroke-opacity: 0.28; stroke-width: 5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_32">
+    <g clip-path="url(#p1700c69491)">
+     <use xlink:href="#me1a59dbe18" x="142.151406" y="158.962909" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="line2d_33">
+    <path d="M 129.503406 142.468364 
+L 161.123406 142.468364 
+" clip-path="url(#p1700c69491)" style="fill: none; stroke: #257de0; stroke-opacity: 0.28; stroke-width: 5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_34">
+    <g clip-path="url(#p1700c69491)">
+     <use xlink:href="#me1a59dbe18" x="142.151406" y="142.468364" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="line2d_35">
+    <path d="M 140.886606 125.973818 
+L 161.123406 125.973818 
+" clip-path="url(#p1700c69491)" style="fill: none; stroke: #257de0; stroke-opacity: 0.28; stroke-width: 5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_36">
+    <g clip-path="url(#p1700c69491)">
+     <use xlink:href="#me1a59dbe18" x="151.005006" y="125.973818" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="line2d_37">
+    <path d="M 129.503406 109.479273 
+L 173.771406 109.479273 
+" clip-path="url(#p1700c69491)" style="fill: none; stroke: #257de0; stroke-opacity: 0.28; stroke-width: 5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_38">
+    <g clip-path="url(#p1700c69491)">
+     <use xlink:href="#me1a59dbe18" x="157.961406" y="109.479273" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="line2d_39">
+    <path d="M 143.732406 92.984727 
+L 175.352406 92.984727 
+" clip-path="url(#p1700c69491)" style="fill: none; stroke: #257de0; stroke-opacity: 0.28; stroke-width: 5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_40">
+    <g clip-path="url(#p1700c69491)">
+     <use xlink:href="#me1a59dbe18" x="159.542406" y="92.984727" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="line2d_41">
+    <path d="M 151.700646 76.490182 
+L 197.739366 76.490182 
+" clip-path="url(#p1700c69491)" style="fill: none; stroke: #257de0; stroke-opacity: 0.28; stroke-width: 5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_42">
+    <g clip-path="url(#p1700c69491)">
+     <use xlink:href="#me1a59dbe18" x="172.493958" y="76.490182" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="line2d_43">
+    <path d="M 210.134406 59.995636 
+L 287.603406 59.995636 
+" clip-path="url(#p1700c69491)" style="fill: none; stroke: #257de0; stroke-opacity: 0.28; stroke-width: 5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_44">
+    <g clip-path="url(#p1700c69491)">
+     <use xlink:href="#me1a59dbe18" x="226.712772" y="59.995636" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="line2d_45">
+    <path d="M 225.606072 43.501091 
+L 234.459672 43.501091 
+" clip-path="url(#p1700c69491)" style="fill: none; stroke: #257de0; stroke-opacity: 0.28; stroke-width: 5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_46">
+    <g clip-path="url(#p1700c69491)">
+     <use xlink:href="#me1a59dbe18" x="234.459672" y="43.501091" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="line2d_47">
+    <path d="M 189.581406 27.006545 
+L 331.871406 27.006545 
+" clip-path="url(#p1700c69491)" style="fill: none; stroke: #257de0; stroke-opacity: 0.28; stroke-width: 5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_48">
+    <g clip-path="url(#p1700c69491)">
+     <use xlink:href="#me1a59dbe18" x="252.821406" y="27.006545" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="line2d_49">
+    <path d="M 237.011406 10.512 
+L 363.491406 10.512 
+" clip-path="url(#p1700c69491)" style="fill: none; stroke: #257de0; stroke-opacity: 0.28; stroke-width: 5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_50">
+    <g clip-path="url(#p1700c69491)">
+     <use xlink:href="#me1a59dbe18" x="300.251406" y="10.512" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 110.531406 201.024 
+L 110.531406 1.44 
+" style="fill: none; stroke: #5b6670; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 110.531406 201.024 
+L 489.971406 201.024 
+" style="fill: none; stroke: #5b6670; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: start; fill: #1b232b" x="154.167006" y="194.297" transform="rotate(-0 154.167006 194.297)">$90  ($60-$120)</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: start; fill: #1b232b" x="149.99949" y="177.802455" transform="rotate(-0 149.99949 177.802455)">$98  ($89-$107)</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: start; fill: #1b232b" x="163.653006" y="161.307909" transform="rotate(-0 163.653006 161.307909)">$100  ($60-$150)</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: start; fill: #1b232b" x="166.815006" y="144.813364" transform="rotate(-0 166.815006 144.813364)">$100  ($60-$160)</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: start; fill: #1b232b" x="166.815006" y="128.318818" transform="rotate(-0 166.815006 128.318818)">$128  ($96-$160)</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: start; fill: #1b232b" x="179.463006" y="111.824273" transform="rotate(-0 179.463006 111.824273)">$150  ($60-$200)</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: start; fill: #1b232b" x="181.044006" y="95.329727" transform="rotate(-0 181.044006 95.329727)">$155  ($105-$205)</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: start; fill: #1b232b" x="203.430966" y="78.835182" transform="rotate(-0 203.430966 78.835182)">$196  ($130-$276)</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: start; fill: #1b232b" x="293.295006" y="62.340636" transform="rotate(-0 293.295006 62.340636)">$367  ($315-$560)</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: start; fill: #1b232b" x="240.151272" y="45.846091" transform="rotate(-0 240.151272 45.846091)">$392  ($364-$392)</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: start; fill: #1b232b" x="337.563006" y="29.351545" transform="rotate(-0 337.563006 29.351545)">$450  ($250-$700)</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 7px; font-family: 'Fira Sans'; text-anchor: start; fill: #1b232b" x="369.183006" y="12.857" transform="rotate(-0 369.183006 12.857)">$600  ($400-$800)</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p1700c69491">
+   <rect x="110.531406" y="1.44" width="379.44" height="199.584"/>
+  </clipPath>
+ </defs>
+</svg>

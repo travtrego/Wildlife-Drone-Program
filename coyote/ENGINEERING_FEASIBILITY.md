@@ -1,5 +1,7 @@
 # Coyote E616P + fixed multi-sensor payload: engineering feasibility v0.1
 
+> **Superseded frame, 2026-12-20.** The owner replaced the EFT E616P with the custom Coyote-1700 frame. This document is kept unchanged below as dated history; its E616P geometry, mass and endurance figures are not current. Current records: [DECISIONS.md](DECISIONS.md), [frame/README.md](frame/README.md), [model/README.md](model/README.md).
+
 **Reviewed:** 2026-10-15
 **Decision:** HOLD — preliminary engineering model, not a vendor-certified fit, airworthy configuration, verified flight endurance or purchasing authorization.
 **Requirements and gates:** maintained in [DECISIONS.md](DECISIONS.md). This study evaluates the October 15 permanent-suite screening configuration (T7 + 70–200, Boson+, original X8). The owner adopted the review's P1–P5 changes on 2026-10-18; the tables below are **not yet recalculated** for them.

@@ -1,6 +1,6 @@
 # Coyote component ledger
 
-[bom.csv](bom.csv) is the maintained component/mass input ledger for the **October 15 screening configuration** (superseded in part by the 2026-10-18 owner decisions in [DECISIONS.md](DECISIONS.md): camera, thermal and motor rows are stale until recalculated), not an order list, weighed aircraft or inventory. Requirements and accepted choices belong in [DECISIONS.md](DECISIONS.md); methods/scenarios belong in [ENGINEERING_FEASIBILITY.md](ENGINEERING_FEASIBILITY.md).
+[bom.csv](bom.csv) is the maintained component/mass input ledger for the **October 15 screening configuration** (superseded in part by the 2026-10-18 owner decisions in [DECISIONS.md](DECISIONS.md): camera, thermal and motor rows are stale until recalculated; the `frame` and `structure` rows are superseded by the 2026-12-20 Coyote-1700 decision, see below), not an order list, weighed aircraft or inventory. Requirements and accepted choices belong in [DECISIONS.md](DECISIONS.md); methods/scenarios belong in [ENGINEERING_FEASIBILITY.md](ENGINEERING_FEASIBILITY.md).
 
 ## Schema and evidence
 
@@ -19,4 +19,8 @@ All rows are physically present in this screening scenario; there are no mission
 
 Replace placeholders with exact SKU/revision, measured installed mass, source/evidence and power/interface data. Check kit inclusions and overlap before summing. A parts change requires recalculating the affected scenarios; old table results must be explicitly marked stale until reconciled.
 
-No executable model has been introduced by this documentation cleanup. P5's regenerating model remains pending. The CSV is machine-readable groundwork, not an automated engineering qualification.
+The regenerating model ([model/README.md](model/README.md)) reads this file unchanged and applies dated scenario files (`remove`/`add`/`set_mass` rows) on top, so superseded rows stay here as history. The CSV is machine-readable groundwork, not an automated engineering qualification.
+
+## Frame rows superseded (2026-12-20)
+
+The `frame` row (EFT E616P, 6.41 kg catalogue claim) and the `structure` row (1.20 kg placeholder for adapters, dampers, mast, landing changes and enclosure) are kept for history but are no longer the baseline. The owner adopted the custom Coyote-1700 frame on 2026-12-20. Its parts, masses, prices and sources live in [frame/parts.csv](frame/parts.csv) and [frame/sources.csv](frame/sources.csv) (schema in [frame/README.md](frame/README.md)); the installed rows sum to the single `coyote1700_frame` row that [model/decisions_2026-12-20.csv](model/decisions_2026-12-20.csv) adds in place of `frame` and `structure`. A test keeps the two in step.

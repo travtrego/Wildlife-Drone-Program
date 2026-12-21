@@ -1,4 +1,7 @@
 # COYOTE — Hexacopter Platform Master Engineering Report
+
+> **Superseded frame, 2026-12-20.** The owner replaced the EFT E616P with the custom Coyote-1700 frame. This document is kept unchanged below as dated history; its E616P geometry, mass and endurance figures are not current. Current records: [DECISIONS.md](DECISIONS.md), [frame/README.md](frame/README.md), [model/README.md](model/README.md).
+
 **Status:** detailed integration report / historical rationale — v1.0; navigation reconciled 2026-10-17
 **Prepared:** 2026-10-15  
 **Repository:** [Wildlife-Drone-Program](https://github.com/travtrego/Wildlife-Drone-Program)  
