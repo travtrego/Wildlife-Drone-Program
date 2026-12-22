@@ -73,9 +73,9 @@ Run the mission with `python -m simulation.mavsdk.waypoint_mission_flight` in te
 
 **Observed 2026-12-21 ([2026-12-21 record](../../docs/SITL_VALIDATION_2026-12-21_LAPTOP.md)), not yet folded into the rows above:**
 - **A1:** the first attempt started a mission PX4 had kept from an earlier run; the clean retry refused as expected. Make sure PX4 holds no mission (or is in Hold) first; the clearing command is not verified.
-- **A4:** POSCTL was neither entered nor refused, so pilot takeover is still not shown.
+- **A4:** `commander mode posctl` was the only command tried; POSCTL was neither entered nor refused, so pilot takeover is still not shown.
 - **A6:** low battery was logged, but the mission completed (`pass`), so PX4's battery reaction is still not shown.
-- **A7:** split into A7a (a second ground station connected) and A7b in the run sheet. In A7a PX4 still reported ground-station loss.
+- **A7:** split into A7a (a second ground station connected) and A7b in the run sheet. In A7a PX4 still reported ground-station loss. Which link PX4 counts as its ground station is *(unverified)*; this is the first open procedure item in the [run sheet](../../docs/X500_SITL_PART_A_RUN_SHEET.md) (step 6) and should be settled before the next session.
 - **A9:** skipped, as allowed (takeoff item longer than every leg), so no outcome.
 
 For each run, copy the full terminal 2 output and the PX4 lines from terminal 1 around the event. Since the mission-trace change, terminal 2 also prints every mode/armed/in-air/progress/monitor change and a `Mission trace` summary at exit; include the whole summary.

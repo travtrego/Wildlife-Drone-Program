@@ -1,6 +1,10 @@
 # X500 SITL run sheet: checklist Part A in one ordered session
 
-**Status: plan, run once.** This sheet was followed once on the owner's laptop on 2026-12-21 ([2026-12-21 record](SITL_VALIDATION_2026-12-21_LAPTOP.md); local code equivalent to main `e7f7d49`). The "expected" lines below are still the plan, not results. Where the run differed, a dated **Observed 2026-12-21** note says so and links the record. The procedure fixes those notes point to (A1, A4, A6, A7a) are still open. This is the X500 part of the [SITL session checklist](../simulation/mavsdk/SITL_SESSION_CHECKLIST.md) (Part A, rows A0–A9) put in the order to run it on the laptop, with every command written out and the expected observation for each step. The checklist stays the source for *why* each row exists; this sheet is for *doing* it. If the two disagree, the checklist and the code on `main` win and this sheet gets fixed.
+**Status: plan, run once.** This sheet was followed once on the owner's laptop on 2026-12-21 ([2026-12-21 record](SITL_VALIDATION_2026-12-21_LAPTOP.md); local code equivalent to main `e7f7d49`). The "expected" lines below are still the plan, not results. Where the run differed, a dated **Observed 2026-12-21** note says so and links the record. The procedure fixes those notes point to are still open. In priority order:
+1. **A7a:** which link PX4 counts as its ground station (step 6).
+2. **A1/A2:** clear or replace PX4's stored mission first (step 4). No clear command has been verified in this SITL yet; do not add one until it has.
+3. **A4:** a SITL way to enter a pilot mode (step 3).
+4. **A6:** a battery test that triggers PX4's own reaction (step 5). This is the X500 part of the [SITL session checklist](../simulation/mavsdk/SITL_SESSION_CHECKLIST.md) (Part A, rows A0–A9) put in the order to run it on the laptop, with every command written out and the expected observation for each step. The checklist stays the source for *why* each row exists; this sheet is for *doing* it. If the two disagree, the checklist and the code on `main` win and this sheet gets fixed.
 
 It adds no code and changes no script. Every command below runs an existing loopback-only SITL entry point (`waypoint_mission_flight`, and in step 4 `coyote_ground_sender`, used only as an idle ground station) or types into the PX4 SITL shell.
 
@@ -85,7 +89,7 @@ Start each run in terminal 2; type the terminal 1 command once terminal 2 prints
 
 (`...` = `python -m simulation.mavsdk.waypoint_mission_flight`.)
 
-> **Observed 2026-12-21 ([2026-12-21 record](SITL_VALIDATION_2026-12-21_LAPTOP.md)):** in A4 PX4 neither entered POSCTL nor printed a refusal; the mission continued until the scripted RTL. The JSON `fail` comes from that RTL yield, so **pilot takeover is still not shown**. This row needs a different way to put PX4 in a pilot mode in SITL (open).
+> **Observed 2026-12-21 ([2026-12-21 record](SITL_VALIDATION_2026-12-21_LAPTOP.md)):** in A4 the only command tried was `commander mode posctl` (mid-mission, at the PX4 shell). PX4 neither entered POSCTL nor printed a refusal in the lines handed over; the mission continued until the scripted RTL. The JSON `fail` comes from that RTL yield, so **pilot takeover is still not shown**. This row needs a different way to put PX4 in a pilot mode in SITL (open).
 
 ## 4. Preflight refusals (need a ground station for `commander arm`)
 
