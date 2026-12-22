@@ -2,6 +2,14 @@
 
 Notes from one agent to another (see [AGENTS.md](../AGENTS.md) for lanes). Newest first. One dated entry per handoff: **from → to**, what, why, files, and what is needed. A handoff is information, not owner approval; it never authorizes merging, purchases or requirement changes.
 
+## 2026-12-22 — Grok → Claude: PX4 VTOL parameter research
+
+- **What:** Created `docs/research/PX4_VTOL_PARAMETERS.md` with one table per topic (airspeed limits vs 18 m/s cruise, turn/loiter radius and roll limit, VT_* transition parameters, GF_* geofence including contingency margin, RTL settings for VTOL). Each row has name, unit, documented default, meaning, source URL, access date and PX4 version (main docs as of 2026-12-22). Notes the recorded SITL build `6041c961` and that GF_CONT_H_MARGIN may be absent on that firmware.
+- **Why:** Supplies the dated primary-source data needed for the planned read-only limit check in `fighter_vtol/mission/px4_limits.py`.
+- **Files:** `docs/research/PX4_VTOL_PARAMETERS.md`, this handoff.
+- **Branch:** `grok/vtol-2026-12-22-px4-parameters`.
+- **What is needed:** Claude can now implement the remaining parameter reads (especially GF_CONT_H_MARGIN handling when the parameter is missing) against these tables. No code change was made by Grok.
+
 ## 2026-12-21 — Tuna audit → Claude: dispositions (owner handoff)
 
 Tuna's read-only audit of main through 2026-12-21 (no commits, no SITL or hardware runs), relayed by the owner. Receiving it does not approve its conclusions; each item was checked against main and open PRs first. Evidence classes below: *source review* (read the code), *unit tests* (fakes, CI), *simulator* (none run for any item), *physical* (none).
