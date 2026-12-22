@@ -1,5 +1,7 @@
 # Coyote-1700 frame
 
+> **Superseded 2026-12-22.** The owner returned to the EFT E616P frame kit as the Coyote baseline ([DECISIONS.md](../DECISIONS.md)). This record, its ledger, drawings, proposal and assembly guide are kept as a design alternative, unchanged below. The 2026-12-20 measurement-parts release (one fold joint, one arm tube) was for this frame and is no longer needed for the baseline. Nothing here was bought or built.
+
 Custom carbon hexacopter frame for Coyote, **adopted by the owner on 2026-12-20** in place of the EFT E616P ([DECISIONS.md](../DECISIONS.md)). Frame only: structure, sensor mounts, landing gear.
 
 **Status: design estimate.** No CAD yet. Nothing has been bought, cut, fitted, weighed or load-tested. The only purchase released is one fold joint and one arm tube to measure (see [Buy now](#buy-now-measurement-parts)). Masses come from geometry or listings, prices from listings checked 2026-12-20, and the structural numbers are hand calculations with conservative material placeholders.
