@@ -10,8 +10,8 @@ Evidence classes: §1 is **local software checks** (unit tests, lint, compile). 
 |---|---|
 | Baseline | `main` `8830900` |
 | PR heads checked in isolation | #52 `cdde8e5`, #53 `efce4b9`, #55 `bc4cfb6`, #49 `f3c812c` |
-| X500 SITL code | Local combination `549821be116cf68ff644a359c6f66adb0fb04ad0`: main `8830900` + #52 `cdde8e5` + #53 `efce4b9`. It is a local merge only and does not exist on GitHub |
-| VTOL SITL code | #49 head `f3c812cd2b773691bea101ef2bec6dfa4d908a14` |
+| X500 SITL code | Local combination `549821be116cf68ff644a359c6f66adb0fb04ad0`: main `8830900` + #52 `cdde8e5` + #53 `efce4b9`. It is a local merge only and does not exist on GitHub. Checked 2026-12-22 by reconstruction: merging the same three inputs gives exactly the tree of main `e7f7d49` (#52 and #53 squash-merged), and the X500 code paths are unchanged on main through `92ae3a0`. `549821b`'s own tree hash was not compared, so this is equivalence by inputs, not a byte check of the tested checkout |
+| VTOL SITL code | #49 head `f3c812cd2b773691bea101ef2bec6dfa4d908a14` (MAVSDK `Mission`-plugin upload; replaced by #59's raw upload, see the addendum) |
 | Run sheet | [`X500_SITL_PART_A_RUN_SHEET.md`](X500_SITL_PART_A_RUN_SHEET.md), as on #55 `bc4cfb6` (with the A7a/A7b split) |
 | PX4 | `6041c961dd619b08f9a726a4052b1fadf1f98e94` (same build as the September 3 and November records), binary `~/src/PX4-Autopilot/build/px4_sitl_default/bin/px4` |
 | Gazebo / MAVSDK | Gazebo Sim 8.15.0; MAVSDK 3.17.2 |
@@ -103,15 +103,15 @@ No JSON record exists for A9 (skipped), the first A2 attempt (no run) or C1–C3
 |---|---|---|---|
 | A0 | Nominal | All five items completed; returned, landed and disarmed | As expected |
 | A8 | `--inject-mission-budget-s 20` | Injected mission timeout reached; RTL requested; recovered (returned and landed) | As expected |
-| A9 | — | **Skipped as the sheet says:** the takeoff item took 13.02 s and the longest later item 8.79 s, so no item budget sits between them | Expected possible outcome |
+| A9 | — | **Skipped as the sheet says:** the takeoff item took 13.02 s and the longest later item 8.79 s, so no item budget sits between them | Skip allowed by the sheet. No outcome: the item-stall path is **not** shown |
 | A3 | `commander mode auto:loiter` mid-mission | Monitor yielded to Hold; no companion follow-up | As expected |
 | A5 | `commander mode auto:rtl` mid-mission | Monitor yielded to PX4 RTL; no companion follow-up | As expected |
-| A4 | `commander mode posctl` mid-mission | Vehicle **stayed in MISSION**; no explicit PX4 refusal message captured. It then yielded to the scripted RTL | Differs from 2026-11-01, when PX4 printed a refusal. Pilot takeover is still not exercised |
+| A4 | `commander mode posctl` mid-mission | Vehicle **stayed in MISSION**; no explicit PX4 refusal message captured. It then yielded to the scripted RTL | Inconclusive. Differs from 2026-11-01, when PX4 printed a refusal. JSON `fail` comes from the later RTL yield, so pilot takeover is still **not** shown |
 | A1 (first) | `commander arm` before the script | **Arming started a mission PX4 had kept from an earlier run** before the script's check ran | Not a valid A1 run; see finding 1 |
 | A1-2 | Fresh retry, armed on the ground | Preflight gate refused before upload (armed) | As expected |
 | A2 (first) | `commander takeoff` | The command arrived while PX4 was still disarming after the previous recovery | Not a valid A2 run |
 | A2-2 | Fresh retry, armed and airborne | Preflight gate refused before upload (armed and in the air) | As expected |
-| A6 | `SIM_BAT_MIN_PCT 10`, `SIM_BAT_DRAIN 30` | Low battery was logged, but the mission still completed, returned and disarmed | Neither expected outcome (preflight refusal, or PX4 low-battery reaction ending the monitor `px4_recovery_mode`) happened; inconclusive |
+| A6 | `SIM_BAT_MIN_PCT 10`, `SIM_BAT_DRAIN 30` | Low battery was logged, but the mission still completed, returned and disarmed | Inconclusive. Neither expected outcome (preflight refusal, or PX4 low-battery reaction ending the monitor `px4_recovery_mode`) happened. JSON `pass` is the mission verdict, **not** a battery result |
 | A7a | Idle ground sender running; `mavlink stop -u 14580` mid-mission | Monitor ended `telemetry_stale` after 2.1 s, no companion follow-up. After the scripted RTL started, **PX4 reported ground-station loss although the idle sender was still running** | Monitor as expected. The sheet's expectation that PX4 would see no ground-station loss was not met; see finding 3 |
 | A7b | No other ground station; same command | Monitor ended `telemetry_stale` after 2.1 s, no follow-up. PX4 reported last-link loss, held about 5 s, then returned and disarmed on its own | As expected |
 
@@ -123,14 +123,14 @@ No JSON record exists for A9 (skipped), the first A2 attempt (no run) or C1–C3
 | C2 (upload/read-back) | Parameter check and disarmed/on-ground checks passed. Then MAVSDK `upload_mission()` returned **`INVALID_ARGUMENT`**. Read-back was never reached. **The simulator's stored mission contents are unknown** |
 | C3 (fresh simulator, armed) | Refused the armed state before upload |
 
-This is the first time the Fighter mission code reached PX4 VTOL SITL, and the upload did not pass.
+This is the first time the Fighter mission code reached PX4 VTOL SITL, and the upload did not pass. **Later the same day** a re-run with #59's raw-MAVLink upload passed upload and read-back; see the [addendum](#addendum-vtol-c2-re-run-with-the-raw-upload-59-same-day). Neither run armed, started or flew the mission.
 
 ## Findings
 
-1. **A mission PX4 kept from an earlier run started on `commander arm` (first A1).** PX4 SITL keeps the last uploaded mission across script runs, and in this case arming started it. The checklist and run sheet assume arming in A1 leaves the vehicle on the ground. Before an A1-type step, clear the stored mission or put PX4 in Hold first (a run-sheet fix; not done yet). The companion's preflight gate still refused correctly on the clean retry.
+1. **A mission PX4 kept from an earlier run started on `commander arm` (first A1).** PX4 SITL keeps the last uploaded mission across script runs, and in this case arming started it. The checklist and run sheet assume arming in A1 leaves the vehicle on the ground. Before an A1-type step, clear the stored mission or put PX4 in Hold first. The run sheet and checklist note this observation (2026-12-22), but the procedure fix itself is still open. The companion's preflight gate still refused correctly on the clean retry.
 2. **A4 and A6 did not exercise the paths they target.** POSCTL was not entered and no refusal was printed. The simulated battery drain did not end the mission. Pilot takeover and PX4's low-battery reaction stay unshown in SITL.
-3. **A7a: PX4 reported ground-station loss while the idle `coyote_ground_sender` was running.** So in this setup the sender's link was not enough to keep PX4 from treating the flight script's link as its ground-station link. Which link PX4 counts, and whether QGC would behave differently, is still unknown. The companion side matched what was expected: `telemetry_stale` after 2.1 s and no command sent. The run-sheet expectation for A7a needs correcting (not done yet).
-4. **VTOL upload refused with `INVALID_ARGUMENT`.** The cause is not known. Candidates to check, none confirmed:
+3. **A7a: PX4 reported ground-station loss while the idle `coyote_ground_sender` was running.** So in this setup the sender's link was not enough to keep PX4 from treating the flight script's link as its ground-station link. Which link PX4 counts, and whether QGC would behave differently, is still unknown. The companion side matched what was expected: `telemetry_stale` after 2.1 s and no command sent. The run-sheet and checklist expectations for A7a now cite this observation (2026-12-22); why PX4 reported the loss is still unknown.
+4. **VTOL upload refused with `INVALID_ARGUMENT`.** *Resolved later the same day; see the addendum.* Source review then traced it to MAVSDK's `Mission` plugin putting coordinates on `DO_VTOL_TRANSITION`, which this PX4 build rejects. #59's raw upload passed. The candidates listed at the time, none confirmed then:
    - how `vehicle_action` items are encoded for a VTOL in MAVSDK 3.x;
    - the NaN speed left unset on purpose;
    - the camera-action or other item fields;
@@ -148,13 +148,13 @@ This is the first time the Fighter mission code reached PX4 VTOL SITL, and the u
   - preflight refusal when armed, and when armed and airborne;
   - `telemetry_stale` with no companion command in both link-loss variants.
 - #53's early-failure records are written before connection.
-- The VTOL upload path reaches PX4 and is rejected by MAVSDK.
+- The `Mission`-plugin VTOL upload reaches PX4 and is rejected (`INVALID_ARGUMENT`). The raw upload passed later; see the addendum.
 
 ## What this does not establish
 
-- Pilot takeover, PX4's low-battery reaction, the item-stall path (A9 skipped), and QGC behaviour on link loss.
+- Pilot takeover (A4), PX4's low-battery reaction (A6), the item-stall path (A9 skipped), and QGC behaviour on link loss. A4's `fail` and A6's `pass` records are not results for these paths.
 - Anything checked against the raw files: Claude has not reviewed the JSON records, console output or ULogs; the names, outcomes and checksums above are as Codex handed them over.
-- A second machine, a merged revision (`549821b` is local), or any bench or flight evidence. (A VTOL read-back was shown later the same day; see the addendum.)
+- A second machine, a byte-checked merged revision (`549821b` is local; see the configuration row for its equivalence to main `e7f7d49`), or any bench or flight evidence. (A VTOL read-back was shown later the same day; see the addendum. The VTOL mission was never flown.)
 
 ## Addendum: VTOL C2 re-run with the raw upload (#59), same day
 
