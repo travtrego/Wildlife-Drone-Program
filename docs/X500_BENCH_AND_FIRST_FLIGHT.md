@@ -1,6 +1,6 @@
 # X500 bench and first-flight preparation
 
-**Status: plan only. Nothing on this page has been done.** No X500 bench, parameter or flight record exists in this repository yet ([issue #1](https://github.com/travtrego/Wildlife-Drone-Program/issues/1)). The batteries (4S 5500 mAh LiPo) are bought; the charger, radio and receiver are still to come (owner, 2026-11-12). This page lists what to check and what to write down. It contains **no X500 values**: every blank is filled from the assembled aircraft, an owner choice or a log, with a reference.
+**Status: plan only. Nothing on this page has been done.** No X500 bench, parameter or flight record exists in this repository yet ([issue #1](https://github.com/travtrego/Wildlife-Drone-Program/issues/1)). Battery: a Tattu 4S 5200 mAh 35C LiPo (XT60) and a RadioMaster RP3 V2 ExpressLRS 2.4 GHz receiver are purchased; the RC transmitter and charger are still to buy (owner, 2026-12-23). This corrects the 2026-11-12 note that 4S 5500 mAh packs were already bought. This page lists what to check and what to write down. It contains **no X500 values**: every blank is filled from the assembled aircraft, an owner choice or a log, with a reference.
 
 Three parts, in order:
 
