@@ -17,7 +17,7 @@ The numbers the SITL scripts use live in [`settings.py`](settings.py) and [`moni
 
 SITL placeholders and catalogue claims are never accepted. It also refuses when the existing `validate()` rules fail, and when `max_mission_time_s + max_return_time_s` exceeds `usable_flight_time_s` (a consistency check between inputs, not an endurance claim).
 
-[`x500_real_profile.py`](x500_real_profile.py) holds the real-X500 inputs: **all 15 are empty**, each with a note on what evidence fills it. The battery pack (owner-bought 4S 5500 mAh LiPo) and the Holybro catalogue claim (about 18 min hover on 5000 mAh, no payload) are recorded there as reference facts only; the claim cannot fill `usable_flight_time_s`. No script uses this profile: a real-aircraft entry point is an owner decision and is not implemented.
+[`x500_real_profile.py`](x500_real_profile.py) holds the real-X500 inputs: **all 15 are empty**, each with a note on what evidence fills it. The battery pack (owner-purchased Tattu 4S 5200 mAh 35C LiPo, XT60, 2026-12-23) and the Holybro catalogue claim (about 18 min hover on 5000 mAh, no payload) are recorded there as reference facts only; the claim cannot fill `usable_flight_time_s`. No script uses this profile: a real-aircraft entry point is an owner decision and is not implemented.
 
 **Evidence status:** unit-tested only (`tests/test_x500_aircraft_profile.py`). No real-X500 value has been filled in.
 

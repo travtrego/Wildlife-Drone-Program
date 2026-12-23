@@ -14,11 +14,17 @@ from __future__ import annotations
 from .aircraft_profile import ModelInput
 
 # Reference facts, not profile inputs (never read by code).
-# - Battery: owner bought 4S 5500 mAh LiPo packs (stated 2026-11-12). Mass,
-#   internal resistance and usable capacity on this airframe are unmeasured.
+# - Battery: owner purchased a Tattu 14.8V 4S 5200 mAh 35C LiPo, XT60
+#   (stated 2026-12-23; quantity not recorded). This corrects the 2026-11-12
+#   record of 4S 5500 mAh packs already bought, which the owner says were not
+#   bought. Mass, internal resistance and usable capacity on this airframe
+#   are unmeasured.
 # - Holybro catalogue claim: about 18 min hover on a 5000 mAh pack with no
 #   payload. A catalogue claim is not accepted for usable_flight_time_s.
-X500_BATTERY_PACK_NOTE = "4S 5500 mAh LiPo (owner purchase); not characterised on the X500"
+X500_BATTERY_PACK_NOTE = (
+    "Tattu 4S 5200 mAh 35C LiPo, XT60 (owner purchase 2026-12-23); "
+    "not characterised on the X500"
+)
 X500_CATALOGUE_HOVER_CLAIM_MIN = 18.0  # catalogue claim, 5000 mAh, no payload
 
 X500_REAL_INPUTS: dict[str, ModelInput] = {
@@ -65,7 +71,7 @@ X500_REAL_INPUTS: dict[str, ModelInput] = {
     ),
     "usable_flight_time_s": ModelInput(
         note=(
-            "Logged takeoff -> landing battery reserve with the 4S 5500 mAh pack and "
+            "Logged takeoff -> landing battery reserve with the Tattu 4S 5200 mAh pack and "
             "flight configuration. Not the catalogue hover claim."
         )
     ),
