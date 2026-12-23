@@ -1,6 +1,6 @@
 # SITL session checklist: X500 failure paths and Coyote R6 watch
 
-A plan for one laptop session (about 45–60 minutes). **Nothing here has been run yet.** Every "expected" line is what the unit-tested code should do, written down before the run so the result can be compared against it. PX4 commands marked *(unverified)* come from PX4 documentation and memory, not from a run on this setup. If PX4 refuses one or prints something unexpected, write down exactly what it said. That is a useful result too.
+A plan for one laptop session (about 45–60 minutes). **Run status (updated 2026-12-22):** parts of this plan ran on 2026-11-01 and 2026-11-08 (Part B), and Part A and Part C ran on 2026-12-21 ([2026-12-21 record](../../docs/SITL_VALIDATION_2026-12-21_LAPTOP.md); Part A order and commands in the [run sheet](../../docs/X500_SITL_PART_A_RUN_SHEET.md)). See [VALIDATION.md](../../docs/VALIDATION.md) for what each run established. Every "expected" line is what the unit-tested code should do, written down before the run so the result can be compared against it. PX4 commands marked *(unverified)* come from PX4 documentation and memory, not from a run on this setup. If PX4 refuses one or prints something unexpected, write down exactly what it said. That is a useful result too.
 
 Simulation only. Do not connect a real aircraft, radio or MAVLink bridge. Do not disable arming checks or failsafes. The only parameters changed below are simulator settings (`SIM_BAT_*`), PX4's failure-injection switch (`SYS_FAILURE_EN`), the SITL geofence (`GF_*`, which *enables* a PX4 limit) and the SITL RTL altitude (`RTL_RETURN_ALT`, lowered so the return stays inside that geofence). Reset them at the end.
 
@@ -71,11 +71,18 @@ Run the mission with `python -m simulation.mavsdk.waypoint_mission_flight` in te
 | A6 | Before the script: `param set SIM_BAT_MIN_PCT 10` and `param set SIM_BAT_DRAIN 30` *(unverified semantics)*, then run | Either the preflight gate refuses (battery below 40%), or PX4's own low-battery reaction starts mid-mission and the monitor ends `px4_recovery_mode`. Record PX4's battery messages | `param reset SIM_BAT_MIN_PCT` and `param reset SIM_BAT_DRAIN`, then restart PX4 |
 | A7 | Mid-mission: `mavlink stop -u 14580` *(unverified; stops the link MAVSDK uses)* | About 2 s later, `ended telemetry_stale`, no follow-up. PX4 continues on its own and may trigger its own link-loss reaction. Record it | Restart PX4 |
 
+**Observed 2026-12-21 ([2026-12-21 record](../../docs/SITL_VALIDATION_2026-12-21_LAPTOP.md)), not yet folded into the rows above:**
+- **A1:** the first attempt started a mission PX4 had kept from an earlier run; the clean retry refused as expected. Make sure PX4 holds no mission (or is in Hold) first; the clearing command is not verified.
+- **A4:** `commander mode posctl` was the only command tried; POSCTL was neither entered nor refused, so pilot takeover is still not shown.
+- **A6:** low battery was logged, but the mission completed (`pass`), so PX4's battery reaction is still not shown.
+- **A7:** split into A7a (a second ground station connected) and A7b in the run sheet. In A7a PX4 still reported ground-station loss. Which link PX4 counts as its ground station is *(unverified)*; this is the first open procedure item in the [run sheet](../../docs/X500_SITL_PART_A_RUN_SHEET.md) (step 6) and should be settled before the next session.
+- **A9:** skipped, as allowed (takeoff item longer than every leg), so no outcome.
+
 For each run, copy the full terminal 2 output and the PX4 lines from terminal 1 around the event. Since the mission-trace change, terminal 2 also prints every mode/armed/in-air/progress/monitor change and a `Mission trace` summary at exit; include the whole summary.
 
 Learned 2026-11-01: PX4 refuses `commander arm`/`takeoff` from the shell unless a MAVSDK client (ground station) is connected, so A1/A2 need the watch script or QGC running; POSCTL is refused without RC. See the [afternoon record](../../docs/SITL_VALIDATION_2026-11-01_FAILURE_PATHS.md).
 
-Monitor time-budget faults (the only path where the script sends a command because of a monitor fault: the proposed RTL). Added after this checklist was first written; *not yet run*. The flags only shorten the monitor's SITL placeholders (60 s per item, 300 s mission); longer values are refused and nothing is changed in PX4. These runs print `INJECTED FAULT PATH OK` or `FAIL`, never `PASS`.
+Monitor time-budget faults (the only path where the script sends a command because of a monitor fault: the proposed RTL). Added after this checklist was first written. A8 ran once on 2026-12-21 (`injected_fault_path_ok`); A9 was skipped. The flags only shorten the monitor's SITL placeholders (60 s per item, 300 s mission); longer values are refused and nothing is changed in PX4. These runs print `INJECTED FAULT PATH OK` or `FAIL`, never `PASS`.
 
 | # | What to do | Expected script result | Then |
 |---|---|---|---|
@@ -129,7 +136,7 @@ python -m simulation.mavsdk.coyote_ground_sender                            # te
 
 ## Part C: Fighter VTOL upload/read-back (optional; separate PX4 start)
 
-Added 2026-12-17 with `vtol_upload_check.py` (unit-tested with fakes only; never run against PX4). It plans the survey in `fighter_vtol_survey_sitl.json`, reads PX4 parameters, uploads the VTOL mission and reads it back. It never arms, starts the mission, commands a transition or sets a parameter. The main unknown it answers: **does MAVSDK's `download_mission` return TAKEOFF / TRANSITION_TO_FW / TRANSITION_TO_MC / LAND as the same items that were uploaded?**
+Added 2026-12-17 with `vtol_upload_check.py`. Run history ([2026-12-21 record](../../docs/SITL_VALIDATION_2026-12-21_LAPTOP.md)): the first C2 (MAVSDK `Mission` plugin) was rejected with `INVALID_ARGUMENT`; the re-run with the raw upload (#59) passed upload and read-back. The mission has never been armed or flown. It plans the survey in `fighter_vtol_survey_sitl.json`, reads PX4 parameters, uploads the VTOL mission and reads it back. It never arms, starts the mission, commands a transition or sets a parameter. The main unknown it answers: **does MAVSDK's `download_mission` return TAKEOFF / TRANSITION_TO_FW / TRANSITION_TO_MC / LAND as the same items that were uploaded?**
 
 Stop the X500 simulation (Ctrl+C in terminal 1), then start the standard VTOL model *(unverified: target name from PX4 documentation, not built on this setup)*:
 
