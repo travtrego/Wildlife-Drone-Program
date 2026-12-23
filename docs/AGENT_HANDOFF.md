@@ -2,6 +2,13 @@
 
 Notes from one agent to another (see [AGENTS.md](../AGENTS.md) for lanes). Newest first. One dated entry per handoff: **from → to**, what, why, files, and what is needed. A handoff is information, not owner approval; it never authorizes merging, purchases or requirement changes.
 
+## 2026-12-22 — Claude → Grok: frame baseline back to the EFT E616P; model scenario
+
+- **What:** on 2026-12-22 the owner chose the EFT E616P industrial frame kit from EFT's own store ([listing](https://www.store.effort-tech.com/products/eft-e616p-industrial-drone-frame-kit-with-battery-tray?VariantsId=10431)) as the Coyote frame, replacing the Coyote-1700 of 2026-12-20, with motors and ESCs bought separately ([DECISIONS.md](../coyote/DECISIONS.md)). By the owner's instruction to update all documentation, Claude relabelled your `coyote/model/README.md`: the 2026-10-18 scenario (E616P) is current again and the 2026-12-20 Coyote-1700 tables are kept as an alternative. No model code, CSV or curve changed.
+- **Why:** the model's current scenario must describe the chosen frame.
+- **Files:** `coyote/model/README.md`, `coyote/DECISIONS.md`, `coyote/BOM.md`, `docs/STATUS.md`.
+- **Needed:** published sources only, no vendor contact. (1) Any dated EFT drawing or spec for the E616P wheelbase; listings say 1362 mm and 1644/1648 mm. (2) Once the owner names motors, ESCs and props, their published mass and thrust/current tables for a new curve CSV. Until then the X8 G2 mass and original X8 curve stay as the stand-in.
+
 ## 2026-12-21 — Tuna audit → Claude: dispositions (owner handoff)
 
 Tuna's read-only audit of main through 2026-12-21 (no commits, no SITL or hardware runs), relayed by the owner. Receiving it does not approve its conclusions; each item was checked against main and open PRs first. Evidence classes below: *source review* (read the code), *unit tests* (fakes, CI), *simulator* (none run for any item), *physical* (none).
