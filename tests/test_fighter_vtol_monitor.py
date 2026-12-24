@@ -516,3 +516,43 @@ def test_monitor_runs_on_the_real_layout():
         sample(t + 1.0, layout.land_seq, "MC", in_air=False, total=layout.total_items)
     )
     assert done.state is MissionState.COMPLETED
+
+
+# --- review follow-ups (Codex on #66) ----------------------------------------
+
+
+def test_expiry_on_the_first_transition_sample_proposes_nothing():
+    # Item budget runs out just as PX4 starts the forward transition.
+    monitor = started(max_item_time_s=10.0)
+    monitor.update(sample(1.0, 3, "MC"))
+    monitor.update(sample(5.0, 3, "MC"))
+    monitor.update(sample(10.0, 3, "MC"))
+    status = monitor.update(sample(11.1, 3, "TRANSITION_TO_FW"))
+    assert status.reason is EndReason.ITEM_STALLED
+    assert status.recommendation is Recommendation.NONE
+
+
+def test_mission_expiry_on_a_transition_sample_proposes_nothing():
+    monitor = started(max_mission_time_s=17.0, max_item_time_s=17.0)
+    fly(monitor, NOMINAL[:10])  # MISSION since t=0.5; FW at item 6 at t=15
+    status = monitor.update(sample(17.6, 7, "TRANSITION_TO_MC"))
+    assert status.reason is EndReason.MISSION_TIMEOUT
+    assert status.recommendation is Recommendation.NONE
+
+
+@pytest.mark.parametrize(
+    ("mode", "reason"),
+    [("POSCTL", EndReason.PILOT_TAKEOVER), ("RETURN_TO_LAUNCH", EndReason.PX4_RECOVERY_MODE)],
+)
+@pytest.mark.parametrize(
+    "field,value",
+    [("vtol_state", "UNDEFINED"), ("armed", None), ("current_item", -1), ("in_air", 0)],
+)
+def test_authority_mode_yields_even_when_other_fields_are_malformed(mode, reason, field, value):
+    monitor = started(max_item_time_s=5.0)
+    fly(monitor, NOMINAL[:9])  # item 5 FW since t=12; item budget expires after 17
+    bad = dataclasses.replace(sample(18.0, 5, "FW", mode=mode), **{field: value})
+    status = monitor.update(bad)
+    assert status.reason is reason
+    assert status.recommendation is Recommendation.NONE
+    assert monitor.check(19.0).recommendation is Recommendation.NONE

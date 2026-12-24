@@ -368,27 +368,33 @@ class VtolMissionMonitor:
         if self._last_sample_at is not None and sample.time_s < self._last_sample_at:
             return self._status  # out of order: ignored; staleness keeps running
         self._last_sample_at = sample.time_s
+        mode = normalize_name(sample.flight_mode)
+
+        # Pilot and PX4 recovery modes win over every other rule, including
+        # validity of the other fields: a recognised authority-changing mode
+        # with, say, an undefined VTOL state must still yield, never let a
+        # later check() propose RTL from the previous state.
+        if mode in PILOT_CONTROLLED_MODES or mode in AUTOPILOT_RECOVERY_MODES:
+            current = sample.current_item if _is_index(sample.current_item) else None
+            total = sample.total_items if _is_index(sample.total_items) else None
+            if mode in PILOT_CONTROLLED_MODES:
+                return self._end(EndReason.PILOT_TAKEOVER, f"pilot mode {mode}", current, total)
+            return self._end(EndReason.PX4_RECOVERY_MODE, f"PX4 mode {mode}", current, total)
 
         if not self._sample_is_valid(sample):
             return self.check(sample.time_s)
 
         now = sample.time_s
         self._last_valid_at = now
-        mode = normalize_name(sample.flight_mode)
         vtol = normalize_name(sample.vtol_state)
         current = sample.current_item
         total = sample.total_items
         layout = self._layout
 
-        # Pilot and PX4 recovery modes win over every other rule.
-        if mode in PILOT_CONTROLLED_MODES:
-            return self._end(EndReason.PILOT_TAKEOVER, f"pilot mode {mode}", current, total)
-        if mode in AUTOPILOT_RECOVERY_MODES:
-            return self._end(EndReason.PX4_RECOVERY_MODE, f"PX4 mode {mode}", current, total)
-
         # Deadlines are measured on the state before this sample, so a late
-        # sample cannot complete or reset the attempt it belongs to.
-        expired = self._deadline_end(now)
+        # sample cannot complete or reset the attempt it belongs to. If this
+        # sample reports a transition, no RTL is proposed for the expiry.
+        expired = self._deadline_end(now, incoming_vtol=vtol)
         if expired is not None:
             return expired
 
@@ -541,7 +547,9 @@ class VtolMissionMonitor:
             return FlightPhase.BACK_TRANSITION if mc_seq <= current <= mc_seq + 1 else None
         return None  # pragma: no cover - filtered by _sample_is_valid
 
-    def _deadline_end(self, now_s: float) -> VtolMissionStatus | None:
+    def _deadline_end(
+        self, now_s: float, incoming_vtol: str | None = None
+    ) -> VtolMissionStatus | None:
         s = self._settings
         current, total = self._status.current_item, self._status.total_items
         if self._status.state is MissionState.WAITING_FOR_START:
@@ -550,7 +558,12 @@ class VtolMissionMonitor:
                     EndReason.START_TIMEOUT, "PX4 did not report armed MISSION mode", None, None
                 )
             return None
-        in_transition = self._vtol in _TRANSITION_STATES
+        # A transition reported by the stored state or by the sample being
+        # applied suppresses any RTL proposal: PX4 owns transitions.
+        in_transition = (
+            self._vtol in _TRANSITION_STATES or incoming_vtol in _TRANSITION_STATES
+        )
+        during = self._vtol if self._vtol in _TRANSITION_STATES else incoming_vtol
         if (
             self._transition_since is not None
             and now_s - self._transition_since > s.max_transition_time_s
@@ -569,7 +582,7 @@ class VtolMissionMonitor:
             if in_transition:
                 return self._end(
                     EndReason.MISSION_TIMEOUT,
-                    f"mission time budget exceeded during {self._vtol}; no RTL proposed",
+                    f"mission time budget exceeded during {during}; no RTL proposed",
                     current,
                     total,
                     propose=False,
@@ -578,6 +591,15 @@ class VtolMissionMonitor:
                 EndReason.MISSION_TIMEOUT, "mission time budget exceeded", current, total
             )
         if self._steady_since is not None and now_s - self._steady_since > s.max_item_time_s:
+            if in_transition:
+                return self._end(
+                    EndReason.ITEM_STALLED,
+                    f"item {self._item} exceeded its time budget as PX4 reported "
+                    f"{during}; no RTL proposed",
+                    current,
+                    total,
+                    propose=False,
+                )
             return self._end(
                 EndReason.ITEM_STALLED,
                 f"item {self._item} in {self._vtol} exceeded its time budget",
