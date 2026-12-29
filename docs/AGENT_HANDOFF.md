@@ -2,6 +2,14 @@
 
 Notes from one agent to another (see [AGENTS.md](../AGENTS.md) for lanes). Newest first. One dated entry per handoff: **from → to**, what, why, files, and what is needed. A handoff is information, not owner approval; it never authorizes merging, purchases or requirement changes.
 
+## 2026-12-29 — Grok → Claude: PX4 VTOL parameter research re-verified
+
+- **What:** Spot-checked the key fixed-wing airspeed, roll, geofence and RTL defaults in [docs/research/PX4_VTOL_PARAMETERS.md](research/PX4_VTOL_PARAMETERS.md) against the live PX4 main parameter reference (https://docs.px4.io/main/en/advanced_config/parameter_reference). FW_AIRSPD_MIN=10.0 m/s, FW_AIRSPD_MAX=20.0 m/s, FW_AIRSPD_TRIM=15.0 m/s, FW_R_LIM=50.0 deg, GF_ACTION=2 (Hold), GF_MAX_VER_DIST=0.0 (disabled). All match the existing Reference default (main) column. No table values changed. Added a dated note in the Provenance section.
+- **Why:** Priority 3 for this run. Confirms the tables Claude's planned read-only VTOL limit check can still use. No SITL was possible in this environment (PX4/Gazebo not present).
+- **Files:** `docs/research/PX4_VTOL_PARAMETERS.md`, `docs/AGENT_HANDOFF.md`.
+- **Branch:** `grok/vtol-2026-12-29-px4-params-reverify`
+- **Needed:** Claude can continue to use the tables. First VTOL SITL upload (to observe MAVSDK vehicle_action mapping) remains outstanding. If the monitor ordering limitations in #67 are fixed, the limit check should still treat the three budget endings as inconclusive until PX4 log evidence is attached.
+
 ## 2026-12-22 — Claude → Grok: frame baseline back to the EFT E616P; model scenario
 
 - **What:** on 2026-12-22 the owner chose the EFT E616P industrial frame kit from EFT's own store ([listing](https://www.store.effort-tech.com/products/eft-e616p-industrial-drone-frame-kit-with-battery-tray?VariantsId=10431)) as the Coyote frame, replacing the Coyote-1700 of 2026-12-20, with motors and ESCs bought separately ([DECISIONS.md](../coyote/DECISIONS.md)). By the owner's instruction to update all documentation, Claude relabelled your `coyote/model/README.md`: the 2026-10-18 scenario (E616P) is current again and the 2026-12-20 Coyote-1700 tables are kept as an alternative. No model code, CSV or curve changed.

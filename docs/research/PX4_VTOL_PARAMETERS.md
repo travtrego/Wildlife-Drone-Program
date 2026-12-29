@@ -1,6 +1,6 @@
 # PX4 VTOL parameters relevant to the Fighter survey planner
 
-Research for the read-only VTOL PX4-limit check in [`fighter_vtol/mission/px4_limits.py`](../../fighter_vtol/mission/px4_limits.py) and its planned extensions. Re-verified 2026-12-23 (see [Provenance](#provenance)). It contains no Fighter measurements and no recommended settings for any aircraft.
+Research for the read-only VTOL PX4-limit check in [`fighter_vtol/mission/px4_limits.py`](../../fighter_vtol/mission/px4_limits.py) and its planned extensions. Re-verified 2026-12-23 and again 2026-12-29 (see [Provenance](#provenance)). It contains no Fighter measurements and no recommended settings for any aircraft.
 
 ## How to read the tables
 
@@ -98,3 +98,5 @@ The checker refuses RTL_RETURN_ALT above an enabled GF_MAX_VER_DIST or below the
 - No vendor was contacted, nothing was run in a simulator, and no parameter was set on any aircraft for this research.
 
 History: first written by Grok (#46, merged 2026-12-21, sources dated 2026-12-11/15). Re-verified and restructured 2026-12-23 by Claude after #63 and its Codex review. #63 had changed the GF_ACTION default to "1 (Warning) or 0 (None)", which both the main reference and `6041c961` contradict (both: 2, Hold mode).
+
+**2026-12-29 re-verification (Grok):** Spot-checked the key defaults against the live [PX4 main parameter reference](https://docs.px4.io/main/en/advanced_config/parameter_reference) (FW_AIRSPD_MIN=10.0 m/s, FW_AIRSPD_MAX=20.0 m/s, FW_AIRSPD_TRIM=15.0 m/s, FW_R_LIM=50.0 deg, GF_ACTION=2 (Hold), GF_MAX_VER_DIST=0.0 m disabled). All match the Reference default (main) column. No table values changed. No SITL was run.
