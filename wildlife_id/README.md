@@ -11,6 +11,8 @@ Identify local animals, including neighbourhood pets, around Portsmouth and the 
 
 The intended consumer is Coyote's companion computer (the X500 carries no perception or AI, owner decision 2026-10-21). Requirements stay in [DECISIONS.md](../coyote/DECISIONS.md), and identity stays human-confirmed there (R4). The existing [sighting record](../coyote/perception/README.md) stores reviews; this folder only produces suggestions for it.
 
+**Coyote work is paused** (since 2026-12-03, [program status](../docs/STATUS.md)). This folder is software only: it changes nothing under `coyote/`, and putting it on Coyote (the integration and Jetson work in steps 4 and 7) waits for the owner to lift the pause.
+
 ## Design
 
 ```
@@ -26,6 +28,7 @@ Planned flight interface (step 4; names may change until then):
 | Output, per animal | `species_id` (from [species.csv](species.csv), or `unknown_animal`), `species_confidence`, `detector_confidence`, `box` as `(x_min, y_min, x_max, y_max)` in 0-1 of the frame, `model_version` |
 
 - Output is advisory. This code never connects to or commands a vehicle; PX4 and the pilot keep authority.
+- The inference module never imports flight-control code (`x500/`, `fighter_vtol/`, `coyote/autonomy/`, `simulation/`, MAVSDK or pymavlink).
 - A low-confidence or unsupported animal is `unknown_animal`, never forced into a class.
 - Detector and classifier sit behind a small backend interface, so a model can be swapped for licence, speed or accuracy without changing the output.
 

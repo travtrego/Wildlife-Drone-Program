@@ -44,3 +44,8 @@ def test_look_alikes_and_pets_are_top_priority() -> None:
 def test_species_without_a_dfne_class_are_known() -> None:
     missing = {row["id"] for row in _rows() if not row["dfne_label"]}
     assert missing == {"cottontail", "eastern_chipmunk", "woodchuck"}
+
+
+def test_priority_a_species_have_a_dfne_class() -> None:
+    missing = [row["id"] for row in _rows() if row["priority"] == "A" and not row["dfne_label"]]
+    assert not missing
