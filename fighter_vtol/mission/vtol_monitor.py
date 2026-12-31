@@ -25,6 +25,14 @@ Authority boundary
   a transition that runs past the companion budget ends ``TRANSITION_STALLED``
   with no recommendation, because PX4's transition timeout owns that case.
 * Telemetry that stops arriving ends the attempt with no recommendation.
+* Time budgets end an attempt only on a telemetry sample taken after the
+  budget ran out (:meth:`VtolMissionMonitor.update`), never on
+  :meth:`VtolMissionMonitor.check` alone, so a pilot or PX4 mode reported by
+  that sample is not lost to a timer. If that sample itself shows why the
+  attempt ended (a mode change, a VTOL state that does not fit, a disarm, an
+  early landing, a changed mission), that ending is reported, with no
+  recommendation, instead of the budget. A late sample can never complete or
+  advance an attempt whose budget has run out.
 * Any VTOL state that does not fit the uploaded item sequence (fixed-wing
   before the forward-transition item, hover again before the back-transition
   item, fixed-wing after it) ends ``UNEXPECTED_VTOL_STATE`` with no
@@ -311,6 +319,17 @@ class VtolMissionStatus:
         return self.state in (MissionState.COMPLETED, MissionState.ENDED)
 
 
+@dataclass(frozen=True)
+class _Ending:
+    """An ending decided but not yet applied to the monitor's status."""
+
+    reason: EndReason
+    detail: str
+    current: int | None
+    total: int | None
+    propose: bool = True
+
+
 def normalize_name(value: object) -> str:
     """Upper-case name of a MAVSDK enum member or a string; ``UNKNOWN`` otherwise."""
 
@@ -325,7 +344,10 @@ class VtolMissionMonitor:
 
     Call :meth:`start` right after the caller's start request is acknowledged,
     feed every sample to :meth:`update`, and call :meth:`check` periodically so
-    silence is detected when no samples arrive. Terminal results are sticky.
+    silence is detected when no samples arrive. :meth:`check` applies only the
+    telemetry-age rule and the start timeout; the in-flight budgets are applied
+    by :meth:`update`, so the outcome does not depend on whether :meth:`check`
+    or :meth:`update` runs first. Terminal results are sticky.
     """
 
     def __init__(self, layout: VtolMissionLayout, settings: VtolMonitorSettings) -> None:
@@ -389,77 +411,36 @@ class VtolMissionMonitor:
         vtol = normalize_name(sample.vtol_state)
         current = sample.current_item
         total = sample.total_items
-        layout = self._layout
 
-        # Deadlines are measured on the state before this sample, so a late
+        # Budgets are measured on the state before this sample, so a late
         # sample cannot complete or reset the attempt it belongs to. If this
         # sample reports a transition, no RTL is proposed for the expiry.
-        expired = self._deadline_end(now, incoming_vtol=vtol)
-        if expired is not None:
-            return expired
+        expired = self._expired_budget(now, incoming_vtol=vtol)
 
         if self._status.state is MissionState.WAITING_FOR_START:
             if mode != MISSION_MODE or not sample.armed:
-                return self.check(now)
-            self._mission_mode_at = now
+                return self._commit(expired) if expired is not None else self.check(now)
+            if expired is None:
+                self._mission_mode_at = now
 
-        if total != layout.total_items:
-            return self._end(
-                EndReason.MISSION_CHANGED,
-                f"PX4 reports {total} items, expected {layout.total_items}",
-                current,
-                total,
-            )
-        if current > total:
-            return self._end(
-                EndReason.MISSION_CHANGED, f"item {current} beyond total {total}", current, total
-            )
-        if self._item is not None and current < self._item:
-            return self._end(
-                EndReason.PROGRESS_REGRESSED,
-                f"item went from {self._item} to {current}",
-                current,
-                total,
-            )
-
-        phase = self._phase_for(vtol, current)
-        if phase is None:
-            return self._end(
-                EndReason.UNEXPECTED_VTOL_STATE,
-                f"VTOL state {vtol} at item {current} does not fit the mission "
-                f"(transitions at {layout.forward_transition_seq} and "
-                f"{layout.back_transition_seq})",
-                current,
-                total,
-            )
-        previous = self._status.phase
-        if _PHASE_ORDER[phase] < _PHASE_ORDER[previous]:
-            return self._end(
-                EndReason.UNEXPECTED_VTOL_STATE,
-                f"phase went from {previous.value} to {phase.value}",
-                current,
-                total,
-            )
+        outcome = self._classify(sample, mode, vtol)
+        if isinstance(outcome, _Ending):
+            # The sample itself shows why the attempt ended: report that, with
+            # no recommendation, even if a budget ran out before it.
+            if expired is not None:
+                outcome = _Ending(
+                    outcome.reason,
+                    f"{outcome.detail} (the {expired.reason.value} budget had also run out)",
+                    outcome.current,
+                    outcome.total,
+                )
+            return self._commit(outcome)
+        if expired is not None:
+            return self._commit(expired)
 
         if sample.in_air:
             self._was_airborne = True
-        at_landing = current >= layout.land_seq and phase is FlightPhase.HOVER_LANDING
-        on_ground = not sample.in_air
-
-        if at_landing and on_ground:
-            if not self._was_airborne:
-                return self._end(
-                    EndReason.NEVER_AIRBORNE,
-                    "landing item reported without observed airborne state",
-                    current,
-                    total,
-                )
-            if mode not in LANDED_COMPLETION_MODES:
-                return self._end(
-                    EndReason.MODE_CHANGED, f"mode {mode} at landing", current, total
-                )
-            # PX4 is expected to disarm on its own after landing; armed or not
-            # is accepted here.
+        if outcome is FlightPhase.LANDED:
             self._status = VtolMissionStatus(
                 MissionState.COMPLETED,
                 phase=FlightPhase.LANDED,
@@ -469,15 +450,7 @@ class VtolMissionMonitor:
             )
             return self._status
 
-        if not sample.armed:
-            return self._end(EndReason.DISARMED, "vehicle disarmed", current, total)
-        if mode != MISSION_MODE:
-            return self._end(
-                EndReason.MODE_CHANGED, f"mode {mode} before completion", current, total
-            )
-        if self._was_airborne and on_ground:
-            return self._end(EndReason.LANDED_EARLY, "landed before completion", current, total)
-
+        phase = outcome
         # Item and steady-state clocks: a new item or a new VTOL state restarts
         # the item clock; a transition state runs the transition clock instead.
         if current != self._item or vtol != self._vtol:
@@ -497,10 +470,91 @@ class VtolMissionMonitor:
             total_items=total,
             detail=f"{phase.value}, item {current}/{total}",
         )
-        return self.check(now)
+        return self._status
+
+    def _classify(
+        self, sample: VtolMissionSample, mode: str, vtol: str
+    ) -> _Ending | FlightPhase:
+        """What a valid sample shows, without changing any state.
+
+        Returns an :class:`_Ending` (never with a recommendation) if the sample
+        ends the attempt, :attr:`FlightPhase.LANDED` if it completes it, and
+        otherwise the phase it places the flight in.
+        """
+
+        current = sample.current_item
+        total = sample.total_items
+        layout = self._layout
+        if total != layout.total_items:
+            return _Ending(
+                EndReason.MISSION_CHANGED,
+                f"PX4 reports {total} items, expected {layout.total_items}",
+                current,
+                total,
+            )
+        if current > total:
+            return _Ending(
+                EndReason.MISSION_CHANGED, f"item {current} beyond total {total}", current, total
+            )
+        if self._item is not None and current < self._item:
+            return _Ending(
+                EndReason.PROGRESS_REGRESSED,
+                f"item went from {self._item} to {current}",
+                current,
+                total,
+            )
+
+        phase = self._phase_for(vtol, current)
+        if phase is None:
+            return _Ending(
+                EndReason.UNEXPECTED_VTOL_STATE,
+                f"VTOL state {vtol} at item {current} does not fit the mission "
+                f"(transitions at {layout.forward_transition_seq} and "
+                f"{layout.back_transition_seq})",
+                current,
+                total,
+            )
+        previous = self._status.phase
+        if _PHASE_ORDER[phase] < _PHASE_ORDER[previous]:
+            return _Ending(
+                EndReason.UNEXPECTED_VTOL_STATE,
+                f"phase went from {previous.value} to {phase.value}",
+                current,
+                total,
+            )
+
+        was_airborne = self._was_airborne or sample.in_air
+        at_landing = current >= layout.land_seq and phase is FlightPhase.HOVER_LANDING
+        on_ground = not sample.in_air
+
+        if at_landing and on_ground:
+            if not was_airborne:
+                return _Ending(
+                    EndReason.NEVER_AIRBORNE,
+                    "landing item reported without observed airborne state",
+                    current,
+                    total,
+                )
+            if mode not in LANDED_COMPLETION_MODES:
+                return _Ending(EndReason.MODE_CHANGED, f"mode {mode} at landing", current, total)
+            # PX4 is expected to disarm on its own after landing; armed or not
+            # is accepted here.
+            return FlightPhase.LANDED
+
+        if not sample.armed:
+            return _Ending(EndReason.DISARMED, "vehicle disarmed", current, total)
+        if mode != MISSION_MODE:
+            return _Ending(EndReason.MODE_CHANGED, f"mode {mode} before completion", current, total)
+        if was_airborne and on_ground:
+            return _Ending(EndReason.LANDED_EARLY, "landed before completion", current, total)
+        return phase
 
     def check(self, now_s: float) -> VtolMissionStatus:
-        """Apply time-based rules at ``now_s`` without a new telemetry sample."""
+        """Apply the telemetry-age rule and the start timeout at ``now_s``.
+
+        In-flight time budgets are not applied here: they end an attempt only
+        on a sample taken after the budget ran out (see :meth:`update`).
+        """
 
         if self._started_at is None:
             raise RuntimeError("call start() before check()")
@@ -517,8 +571,13 @@ class VtolMissionMonitor:
                 current,
                 total,
             )
-        expired = self._deadline_end(now_s)
-        return expired if expired is not None else self._status
+        # Only the start timeout here: the in-flight budgets wait for a sample
+        # (update), and telemetry silence is caught by the age rule above.
+        if self._status.state is MissionState.WAITING_FOR_START:
+            expired = self._expired_budget(now_s)
+            if expired is not None:
+                return self._commit(expired)
+        return self._status
 
     def _phase_for(self, vtol: str, current: int) -> FlightPhase | None:
         """The phase ``vtol`` at item ``current`` means, or None if it does not fit.
@@ -547,14 +606,16 @@ class VtolMissionMonitor:
             return FlightPhase.BACK_TRANSITION if mc_seq <= current <= mc_seq + 1 else None
         return None  # pragma: no cover - filtered by _sample_is_valid
 
-    def _deadline_end(
+    def _expired_budget(
         self, now_s: float, incoming_vtol: str | None = None
-    ) -> VtolMissionStatus | None:
+    ) -> _Ending | None:
+        """The budget ending due at ``now_s`` on the stored state; not applied."""
+
         s = self._settings
         current, total = self._status.current_item, self._status.total_items
         if self._status.state is MissionState.WAITING_FOR_START:
             if now_s - self._started_at > s.start_timeout_s:
-                return self._end(
+                return _Ending(
                     EndReason.START_TIMEOUT, "PX4 did not report armed MISSION mode", None, None
                 )
             return None
@@ -568,7 +629,7 @@ class VtolMissionMonitor:
             self._transition_since is not None
             and now_s - self._transition_since > s.max_transition_time_s
         ):
-            return self._end(
+            return _Ending(
                 EndReason.TRANSITION_STALLED,
                 f"{self._vtol} longer than {s.max_transition_time_s:g} s; "
                 "PX4's transition timeout owns this",
@@ -580,19 +641,19 @@ class VtolMissionMonitor:
             and now_s - self._mission_mode_at > s.max_mission_time_s
         ):
             if in_transition:
-                return self._end(
+                return _Ending(
                     EndReason.MISSION_TIMEOUT,
                     f"mission time budget exceeded during {during}; no RTL proposed",
                     current,
                     total,
                     propose=False,
                 )
-            return self._end(
+            return _Ending(
                 EndReason.MISSION_TIMEOUT, "mission time budget exceeded", current, total
             )
         if self._steady_since is not None and now_s - self._steady_since > s.max_item_time_s:
             if in_transition:
-                return self._end(
+                return _Ending(
                     EndReason.ITEM_STALLED,
                     f"item {self._item} exceeded its time budget as PX4 reported "
                     f"{during}; no RTL proposed",
@@ -600,7 +661,7 @@ class VtolMissionMonitor:
                     total,
                     propose=False,
                 )
-            return self._end(
+            return _Ending(
                 EndReason.ITEM_STALLED,
                 f"item {self._item} in {self._vtol} exceeded its time budget",
                 current,
@@ -616,6 +677,11 @@ class VtolMissionMonitor:
             and _is_index(sample.total_items)
             and normalize_name(sample.flight_mode) != "UNKNOWN"
             and normalize_name(sample.vtol_state) in _VTOL_STATES
+        )
+
+    def _commit(self, ending: _Ending) -> VtolMissionStatus:
+        return self._end(
+            ending.reason, ending.detail, ending.current, ending.total, propose=ending.propose
         )
 
     def _end(
