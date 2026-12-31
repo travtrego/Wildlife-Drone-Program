@@ -31,7 +31,7 @@ def test_ids_and_scientific_names_are_unique() -> None:
 def test_fields_use_known_values() -> None:
     for row in _rows():
         assert row["priority"] in {"A", "B", "C"}, row["id"]
-        assert row["ri_presence"] in {"cited", "assumed"}, row["id"]
+        assert row["ri_presence"] in {"cited", "cited_group", "assumed"}, row["id"]
         assert row["dfne_label"] == "" or row["dfne_label"] in DFNE_CLASSES, row["id"]
 
 
@@ -49,3 +49,9 @@ def test_species_without_a_dfne_class_are_known() -> None:
 def test_priority_a_species_have_a_dfne_class() -> None:
     missing = [row["id"] for row in _rows() if row["priority"] == "A" and not row["dfne_label"]]
     assert not missing
+
+
+def test_group_only_citations_are_marked_as_such() -> None:
+    # The cited source names "fox", not the species, so neither fox is "cited".
+    presence = {row["id"]: row["ri_presence"] for row in _rows()}
+    assert presence["red_fox"] == presence["gray_fox"] == "cited_group"

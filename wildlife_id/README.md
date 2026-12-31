@@ -36,7 +36,13 @@ Planned flight interface (step 4; names may change until then):
 
 [species.csv](species.csv) is the list. Priority **A**: coyote, red fox, gray fox, domestic dog, domestic cat. **B** and **C** are other mammals and wild turkey.
 
-`ri_presence` is `cited` when the [URI Rhode Island Woods wildlife page](https://web.uri.edu/rhodeislandwoods/wildlife/) mentions the animal (or its group, such as "fox"), otherwise `assumed`. Presence on Aquidneck Island specifically has not been checked.
+`ri_presence` records what the list rests on, not what lives where:
+
+- `cited`: the [URI Rhode Island Woods wildlife page](https://web.uri.edu/rhodeislandwoods/wildlife/) names the species.
+- `cited_group`: the page names only the group (it says "fox", not which fox), so the species itself is an assumption.
+- `assumed`: no source checked; listed because it is expected (pets, for example).
+
+This is a general web page, not occurrence records, and the labels were taken on 2026-12-29 without a recheck since. Presence on Aquidneck Island has not been checked. The [2018-2023 Rhode Island camera-trap dataset](https://pmc.ncbi.nlm.nih.gov/articles/PMC12062420/) (below) is the likeliest source to turn assumptions into documented presence.
 
 ## Models (not yet downloaded or run)
 
@@ -60,13 +66,31 @@ Planned flight interface (step 4; names may change until then):
 
 A [2018-2023 Rhode Island camera-trap dataset](https://pmc.ncbi.nlm.nih.gov/articles/PMC12062420/) publishes detections, not images. It may later help check which species to expect.
 
-No social media. Every terms entry is rechecked when its downloader is written.
+No social media. Every terms entry is rechecked when its downloader is written. The terms above are as read on 2026-12-29 and are not legal advice; where a term is unclear, the source is not used until Travis decides.
 
-### Licence rule
+### Permitted uses
 
-- Accept for training and testing: CC0, CC BY, CC BY-SA, CDLA permissive.
-- CC BY-NC and BY-NC-SA: testing only by default, flagged in the manifest. Training on them waits for Travis to confirm the project stays non-commercial.
-- No-derivatives, unlicensed and "all rights reserved": rejected.
+Each photo gets three separate permissions in its restricted record (below): **train**, **evaluate** (test and report scores) and **share** (show or publish the image itself). A photo is used only for what all of its terms allow.
+
+| Licence or terms | Train | Evaluate | Share the image |
+|---|---|---|---|
+| CC0, public domain | yes | yes | yes |
+| CC BY, CC BY-SA, CDLA permissive | yes | yes | yes, with the required credit (BY-SA: shared adaptations under the same licence) |
+| CC BY-NC, BY-NC-SA | only for non-commercial use | only for non-commercial use | non-commercial only, with credit |
+| No-derivatives, unlicensed, "all rights reserved", licence unclear | no | no | no |
+
+- The non-commercial (NC) limit covers **evaluation as well as training**. Testing a model is still a use of the photo, so NC photos are not a free "testing only" pool. If the project, a model, or a report built on NC photos is ever used commercially, those photos and anything built on them come out.
+- iNaturalist's site terms apply on top of each photo's licence: they bar using any iNaturalist data to train AI for commercial purposes, whatever the photo licence says.
+- AMMonitor stays unused until Travis decides. Its page gives no licence for the whole set.
+
+### Before any download
+
+The downloader (step 2) is built and tested on fixtures only. No real photo or weight file is downloaded until Travis has recorded, in this README:
+
+1. that the project is non-commercial, or that NC photos are excluded entirely;
+2. for each source to be used, that its terms were rechecked on that date and allow the planned uses;
+3. the AMMonitor decision;
+4. for each model, the licence of the weights actually downloaded (DeepFaune's weights may differ from its code or catalogue entry).
 
 ### iNaturalist limits
 
@@ -74,15 +98,37 @@ Follow the [API recommended practices](https://www.inaturalist.org/pages/api+rec
 
 ## Privacy
 
-- Manifest keeps: source, photo id and page, licence, attribution text, species label, state, day/night, file checksum, and a hashed group id for train/test splitting.
-- Manifest never keeps: coordinates, addresses, town or finer place names, exact timestamps, or observation links (an observation page can show where a pet was seen). Image EXIF is stripped.
-- The photographer's name appears only as the attribution the licence requires.
+Photo records are split in two, so that results can be shared without pointing back at where an animal or its owner was.
+
+**Restricted provenance record** (kept with the photos, outside Git, never shared or attached to results): source, source photo id and URL, observation id, the photographer's name or username as the licence requires it to be credited, licence, the three permissions above, the date the terms were checked, and the file checksum.
+
+**Shared record** (what results, reports and the review tool use): an internal photo id that cannot be turned back into a source id without the restricted record, species label, state, day/night, a hashed group id for train/test splitting, the licence code and the overlap label (see *Testing honestly*). It never holds a source URL, an observation link, a photographer's name or username, coordinates, addresses, town or finer place names, or exact timestamps. Image EXIF is stripped.
+
+**Credits are kept, not dropped.** A credits list (name as required, licence, link to the licensed photo) is generated from the restricted record and goes with any image that is shown or published, which is when the licence asks for it. Before an image is shared, its credit link is checked. If the only link available opens a page that shows where it was taken (an iNaturalist photo page links to its observation), the image is not shared. It may still be used for training or evaluation where its permissions allow.
 - Any image in which a person is detected is deleted. Until a detector has screened it, a downloaded image stays quarantined and unused.
 - No individual pet recognition from public photos.
 
 ## Testing honestly
 
-DeepFaune New England's training data [includes iNaturalist, ENA24 and NACTI](https://pmc.ncbi.nlm.nih.gov/articles/PMC12617260/), so scores on those can be too high. The baseline will use iNaturalist observations **uploaded on or after 2026-01-01** and report it separately from anything that may overlap training. SpeciesNet's public sources were not listed, so overlap there is unknown. Splits are by observation, never by photo. Ground photos say nothing about accuracy from the air.
+DeepFaune New England's training data [includes iNaturalist, ENA24 and NACTI](https://pmc.ncbi.nlm.nih.gov/articles/PMC12617260/), so scores on those can be too high. SpeciesNet's public sources were not listed.
+
+**A later upload date does not show independence.** A photo uploaded to iNaturalist after a model was trained can still be an old photo, a copy of one already in a dataset, or the same observer, site or animal as training images. Historical datasets (GBIF exports, LILA collections) also gather iNaturalist photos after the fact. So every test photo carries an overlap label per model:
+
+- `known`: the photo, or its observation, is in the model's published training data;
+- `none_shown`: the model's published training list can be checked and does not contain it, and no shared observer, site or individual is known;
+- `unknown`: anything else, including every case where provenance cannot show separation. This is the default, and it is expected to be the usual label for SpeciesNet.
+
+Results are reported separately for each label, and only `none_shown` is called held-out. Filtering by upload date (for example on or after 2026-01-01) is kept as a way to reduce overlap, not as proof of it. Splits are by observation, never by photo.
+
+**Kinds of evidence, kept apart:**
+
+| Kind | What it shows | What it does not show |
+|---|---|---|
+| Species list (`species.csv`) | Which classes to support | That a species is present on Aquidneck (see `ri_presence`) |
+| Offline evaluation on downloaded ground photos | How a model labels these photos | Accuracy from the air, on our camera, at our altitudes, at night on Coyote |
+| Field validation | Accuracy on footage from the intended aircraft and camera, with human-confirmed labels | Nothing yet: none exists, and it waits for the Coyote pause to lift |
+
+No result from this folder qualifies a sensor, a model or an aircraft.
 
 ## Data stays out of Git
 
@@ -95,12 +141,12 @@ One reviewable step per run. Dates are targets, not commitments.
 | Target | Step | Done when |
 |---|---|---|
 | 2026-12-29 | 1. This design and species list | Merged |
-| 2027-01-01 | 2. Licensed-photo downloader and manifest | Tested on fixtures; Travis has a command to run |
-| 2027-01-05 | 3. Baseline of DeepFaune NE and/or SpeciesNet | Real per-species results on downloaded photos |
+| 2027-01-01 | 2. Licensed-photo downloader and the two-part manifest | Tested on fixtures only; no real download until the *Before any download* items are recorded |
+| 2027-01-05 | 3. Offline baseline of DeepFaune NE and/or SpeciesNet | Per-species results on downloaded photos, split by overlap label; offline evaluation, not field validation |
 | 2027-01-12 | 4. Inference module and flight interface | Frame in, detections out, documented |
-| 2027-01-19 | 5. Review tool, then fine-tuning on misses | Dog/coyote/fox and night errors measured before and after |
+| 2027-01-19 | 5. Review tool, then fine-tuning on misses | Dog/coyote/fox and night errors measured offline before and after |
 | 2027-02 | 6. Individual recognition (own and owner-sent pets, coyotes) | Suggestions only, human-confirmed |
-| 2027-03 | 7. Jetson export and optimisation; retrain on flight footage | Speed, memory and accuracy measured on the Orin NX |
+| 2027-03 | 7. Jetson export and optimisation; retrain on flight footage | Speed, memory and accuracy measured on the Orin NX; first field validation on flight footage |
 
 **Next up:** step 2, the downloader and manifest.
 
