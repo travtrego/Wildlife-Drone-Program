@@ -222,8 +222,8 @@ def test_vtol_state_outside_the_item_sequence_ends_with_no_recommendation(steps,
 def test_item_stall_in_fixed_wing_proposes_rtl():
     monitor = started(max_item_time_s=15.0, max_telemetry_age_s=50.0)
     fly(monitor, NOMINAL[:9])  # item 5 FW at t=12
-    assert monitor.check(27.0).state is MissionState.IN_PROGRESS  # exactly at budget
-    status = monitor.check(27.1)
+    assert monitor.update(sample(27.0, 5, "FW")).state is MissionState.IN_PROGRESS  # at budget
+    status = monitor.update(sample(27.1, 5, "FW"))
     assert status.reason is EndReason.ITEM_STALLED
     assert status.recommendation is Recommendation.RETURN_TO_LAUNCH
     assert status.phase is FlightPhase.FIXED_WING
@@ -244,7 +244,7 @@ def test_transition_clock_not_item_clock_runs_during_transition():
     monitor.update(sample(5.0, 3, "TRANSITION_TO_FW"))
     # 8 s into the transition: past the item budget but within the transition budget
     assert monitor.update(sample(13.0, 3, "TRANSITION_TO_FW")).state is MissionState.IN_PROGRESS
-    status = monitor.check(15.5)
+    status = monitor.update(sample(15.5, 3, "TRANSITION_TO_FW"))
     assert status.reason is EndReason.TRANSITION_STALLED
     assert status.recommendation is Recommendation.NONE
 
@@ -254,14 +254,14 @@ def test_item_clock_restarts_when_the_transition_completes_on_the_same_item():
     fly(monitor, NOMINAL[:5])
     monitor.update(sample(5.0, 3, "TRANSITION_TO_FW"))
     monitor.update(sample(12.0, 3, "FW"))
-    assert monitor.check(17.0).state is MissionState.IN_PROGRESS
-    assert monitor.check(17.1).reason is EndReason.ITEM_STALLED
+    assert monitor.update(sample(17.0, 3, "FW")).state is MissionState.IN_PROGRESS
+    assert monitor.update(sample(17.1, 3, "FW")).reason is EndReason.ITEM_STALLED
 
 
 def test_back_transition_stall_ends_with_no_recommendation():
     monitor = started(max_transition_time_s=10.0, max_telemetry_age_s=50.0)
     fly(monitor, NOMINAL[:12])  # TRANSITION_TO_MC since t=19
-    status = monitor.check(29.5)
+    status = monitor.update(sample(29.5, 7, "TRANSITION_TO_MC"))
     assert status.reason is EndReason.TRANSITION_STALLED
     assert status.recommendation is Recommendation.NONE
 
@@ -282,7 +282,7 @@ def test_mission_timeout_during_a_transition_proposes_nothing():
         max_telemetry_age_s=50.0,
     )
     fly(monitor, NOMINAL[:6])  # TRANSITION_TO_FW since t=5, mission since t=0.5
-    status = monitor.check(10.6)
+    status = monitor.update(sample(10.6, 3, "TRANSITION_TO_FW"))
     assert status.reason is EndReason.MISSION_TIMEOUT
     assert status.recommendation is Recommendation.NONE
 
@@ -556,3 +556,105 @@ def test_authority_mode_yields_even_when_other_fields_are_malformed(mode, reason
     assert status.reason is reason
     assert status.recommendation is Recommendation.NONE
     assert monitor.check(19.0).recommendation is Recommendation.NONE
+
+
+# --- call order and expired budgets (docs/VALIDATION.md, 2026-12-25) ---------
+
+
+def _expired_fw_item():
+    """Item 5 (FW) since t=12 with a 5 s item budget, so it runs out after 17."""
+
+    monitor = started(max_item_time_s=5.0, max_telemetry_age_s=10.0)
+    fly(monitor, NOMINAL[:9])
+    return monitor
+
+
+def test_check_alone_never_ends_an_in_flight_budget():
+    monitor = _expired_fw_item()
+    status = monitor.check(18.0)
+    assert status.state is MissionState.IN_PROGRESS
+    assert status.recommendation is Recommendation.NONE
+
+
+@pytest.mark.parametrize(
+    ("mode", "reason"),
+    [("POSCTL", EndReason.PILOT_TAKEOVER), ("RETURN_TO_LAUNCH", EndReason.PX4_RECOVERY_MODE)],
+)
+@pytest.mark.parametrize("check_first", [False, True])
+def test_outcome_does_not_depend_on_call_order(mode, reason, check_first):
+    monitor = _expired_fw_item()
+    if check_first:
+        monitor.check(18.5)
+    status = monitor.update(sample(18.5, 5, "FW", mode=mode))
+    assert status.reason is reason
+    assert status.recommendation is Recommendation.NONE
+    assert monitor.check(19.0).reason is reason  # still sticky
+
+
+@pytest.mark.parametrize(
+    ("bad", "reason"),
+    [
+        (sample(18.0, 5, "FW", mode="HOLD"), EndReason.MODE_CHANGED),
+        (sample(18.0, 5, "FW", mode="OFFBOARD"), EndReason.MODE_CHANGED),
+        (sample(18.0, 5, "FW", mode="TAKEOFF"), EndReason.MODE_CHANGED),
+        (sample(18.0, 5, "MC"), EndReason.UNEXPECTED_VTOL_STATE),  # hover mid-survey
+        (sample(18.0, 5, "FW", armed=False), EndReason.DISARMED),
+        (sample(18.0, 5, "FW", in_air=False), EndReason.LANDED_EARLY),
+        (sample(18.0, 5, "FW", total=TOTAL + 1), EndReason.MISSION_CHANGED),
+        (sample(18.0, 4, "FW"), EndReason.PROGRESS_REGRESSED),
+    ],
+)
+def test_a_sample_that_shows_why_the_attempt_ended_wins_over_an_expired_budget(bad, reason):
+    monitor = _expired_fw_item()
+    monitor.check(17.5)  # budget already gone; no sample yet
+    status = monitor.update(bad)
+    assert status.reason is reason
+    assert status.recommendation is Recommendation.NONE
+    assert "item_stalled budget had also run out" in status.detail
+
+
+def test_expired_mission_budget_does_not_hide_a_mode_change():
+    monitor = started(max_mission_time_s=15.0, max_item_time_s=15.0, max_telemetry_age_s=10.0)
+    fly(monitor, NOMINAL[:9])  # MISSION since t=0.5
+    status = monitor.update(sample(16.0, 5, "FW", mode="HOLD"))
+    assert status.reason is EndReason.MODE_CHANGED
+    assert status.recommendation is Recommendation.NONE
+    assert "mission_timeout" in status.detail
+
+
+def test_a_sample_still_in_mission_after_the_budget_confirms_the_stall():
+    monitor = _expired_fw_item()
+    monitor.check(17.5)
+    status = monitor.update(sample(18.0, 5, "FW"))
+    assert status.reason is EndReason.ITEM_STALLED
+    assert status.recommendation is Recommendation.RETURN_TO_LAUNCH
+
+
+def test_a_late_sample_on_the_next_item_does_not_reset_the_expired_budget():
+    monitor = _expired_fw_item()
+    status = monitor.update(sample(18.0, 6, "FW"))
+    assert status.reason is EndReason.ITEM_STALLED
+    assert status.recommendation is Recommendation.RETURN_TO_LAUNCH
+
+
+def test_silence_after_an_expired_budget_ends_stale_without_a_proposal():
+    monitor = _expired_fw_item()  # last valid sample at t=12, age limit 10 s
+    assert monitor.check(22.0).state is MissionState.IN_PROGRESS
+    status = monitor.check(22.1)
+    assert status.reason is EndReason.TELEMETRY_STALE
+    assert status.recommendation is Recommendation.NONE
+
+
+def test_start_timeout_is_still_applied_by_check():
+    monitor = started()
+    monitor.update(sample(1.0, 0, mode="HOLD", in_air=False))
+    assert monitor.check(5.0).state is MissionState.WAITING_FOR_START
+    status = monitor.check(5.1)
+    assert status.reason is EndReason.START_TIMEOUT
+    assert status.recommendation is Recommendation.NONE
+
+
+def test_a_sample_that_ends_the_attempt_wins_over_the_start_timeout():
+    monitor = started()
+    status = monitor.update(sample(6.0, 0, total=TOTAL + 1, in_air=False))
+    assert status.reason is EndReason.MISSION_CHANGED
