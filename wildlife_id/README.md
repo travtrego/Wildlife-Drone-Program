@@ -1,6 +1,6 @@
 # Wildlife ID
 
-Identify local animals, including neighbourhood pets, around Portsmouth and the rest of Rhode Island from a camera frame. Owner: Travis. **Status (2026-12-29): design only.** No downloader, model, photo or result exists yet.
+Identify local animals, including neighbourhood pets, around Portsmouth and the rest of Rhode Island from a camera frame. Owner: Travis. **Status (2027-01-01): design and photo downloader.** The downloader is tested on made-up fixtures only. No real photo or model has been downloaded, and no accuracy result exists.
 
 ## Goal
 
@@ -92,6 +92,51 @@ The downloader (step 2) is built and tested on fixtures only. No real photo or w
 3. the AMMonitor decision;
 4. for each model, the licence of the weights actually downloaded (DeepFaune's weights may differ from its code or catalogue entry).
 
+Recorded so far:
+
+| Item | Record |
+|---|---|
+| 1. Non-commercial | **Recorded.** Owner decision, Travis, 2026-12-29: the project is non-commercial. CC BY-NC sources may be used within their terms, keeping attribution. Each source's other terms still apply |
+| 2. Terms rechecked | Not recorded. An agent reread iNaturalist's [terms](https://www.inaturalist.org/pages/terms) (AI training barred for commercial purposes) and [API practices](https://www.inaturalist.org/pages/api+recommended+practices) on 2027-01-01 from stored copies; that is not the owner's record |
+| 3. AMMonitor | Not decided |
+| 4. Weights licences | Not recorded |
+
+### Downloader
+
+Run from the repository root with Python 3.11 or newer; no extra packages.
+
+```bash
+# Counts only: asks the API how many observations match, fetches no photo.
+python -m wildlife_id.download --states RI MA CT
+
+# Photos. Only after "Before any download" above is recorded.
+python -m wildlife_id.download --download --out ~/wildlife-data \
+    --terms-checked YYYY-MM-DD --uploaded-since 2026-01-01 --max-per-species 50
+```
+
+Hosts needed: `api.inaturalist.org` and `inaturalist-open-data.s3.amazonaws.com`.
+
+- `--out` must be outside any Git checkout. It gets `quarantine/` (images, not yet screened for people), `restricted/` (provenance and the grouping key; keep private) and `shared/records.jsonl`.
+- One photo per observation, the 1024 px JPEG, only CC0, BY, BY-SA, BY-NC or BY-NC-SA. Metadata is stripped; photos that rely on an EXIF rotation are rejected.
+- Wild species: research-grade, not marked captive. Dogs and cats: identifications mostly agree, labelled `community_unverified`.
+- Observations annotated as tracks, scat, other non-animal evidence or dead are skipped. Many are not annotated, so labels still need review (step 5).
+- `day_night` comes from the observation's local time (day 08:00-15:59, night 21:00-04:59, otherwise `unknown`), not from the image.
+
+Observations matching the query in Rhode Island on 2027-01-01, before the filters above (an upper bound on usable photos):
+
+| Species | All | Uploaded since 2026-01-01 |
+|---|---|---|
+| Coyote | 203 | 50 |
+| Red fox | 120 | 15 |
+| Gray fox | 15 | 2 |
+| Domestic dog | 52 | 11 |
+| Domestic cat | 69 | 19 |
+| Bobcat | 46 | 22 |
+| Fisher | 32 | 5 |
+| Black bear | 21 | 4 |
+
+Rhode Island alone is thin for gray fox, fisher and black bear; `--states RI MA CT` adds neighbours.
+
 ### iNaturalist limits
 
 Follow the [API recommended practices](https://www.inaturalist.org/pages/api+recommended+practices): about 1 request per second and 10,000 a day, a custom User-Agent, media under 5 GB per hour and 24 GB per day (more can get a permanent block). The API is not meant for bulk downloads; use exports, GBIF or the open-data bucket for large sets.
@@ -102,7 +147,7 @@ Photo records are split in two, so that results can be shared without pointing b
 
 **Restricted provenance record** (kept with the photos, outside Git, never shared or attached to results): source, source photo id and URL, observation id, the photographer's name or username as the licence requires it to be credited, licence, the three permissions above, the date the terms were checked, and the file checksum.
 
-**Shared record** (what results, reports and the review tool use): an internal photo id that cannot be turned back into a source id without the restricted record, species label, state, day/night, a hashed group id for train/test splitting, the licence code and the overlap label (see *Testing honestly*). It never holds a source URL, an observation link, a photographer's name or username, coordinates, addresses, town or finer place names, or exact timestamps. Image EXIF is stripped.
+**Shared record** (what results, reports and the review tool use): an internal photo id that cannot be turned back into a source id without the restricted record, species label and how it was established, state, day/night, a keyed-hash group id for train/test splitting, the licence code and the overlap label (see *Testing honestly*). It never holds a source URL, an observation link, a photographer's name or username, coordinates, addresses, town or finer place names, or exact timestamps. Image EXIF is stripped.
 
 **Credits are kept, not dropped.** A credits list (name as required, licence, link to the licensed photo) is generated from the restricted record and goes with any image that is shown or published, which is when the licence asks for it. Before an image is shared, its credit link is checked. If the only link available opens a page that shows where it was taken (an iNaturalist photo page links to its observation), the image is not shared. It may still be used for training or evaluation where its permissions allow.
 - Any image in which a person is detected is deleted. Until a detector has screened it, a downloaded image stays quarantined and unused.
@@ -141,13 +186,13 @@ One reviewable step per run. Dates are targets, not commitments.
 | Target | Step | Done when |
 |---|---|---|
 | 2026-12-29 | 1. This design and species list | Merged |
-| 2027-01-01 | 2. Licensed-photo downloader and the two-part manifest | Tested on fixtures only; no real download until the *Before any download* items are recorded |
+| 2027-01-01 | 2. Licensed-photo downloader and the two-part manifest (built) | Tested on fixtures only; no real download until the *Before any download* items are recorded |
 | 2027-01-05 | 3. Offline baseline of DeepFaune NE and/or SpeciesNet | Per-species results on downloaded photos, split by overlap label; offline evaluation, not field validation |
 | 2027-01-12 | 4. Inference module and flight interface | Frame in, detections out, documented |
 | 2027-01-19 | 5. Review tool, then fine-tuning on misses | Dog/coyote/fox and night errors measured offline before and after |
 | 2027-02 | 6. Individual recognition (own and owner-sent pets, coyotes) | Suggestions only, human-confirmed |
 | 2027-03 | 7. Jetson export and optimisation; retrain on flight footage | Speed, memory and accuracy measured on the Orin NX; first field validation on flight footage |
 
-**Next up:** step 2, the downloader and manifest.
+**Next up:** step 3, the evaluation code, tested with a stand-in model. Real results wait for the records above and for photos and weights.
 
-Steps 3 onward need real photos and weights. The cloud build environment refused these hosts on 2026-12-29, so either Travis runs the commands on his laptop or allows: `api.inaturalist.org`, `inaturalist-open-data.s3.amazonaws.com`, `storage.googleapis.com`, `lilawildlife.blob.core.windows.net`, `www.sciencebase.gov`, `code.usgs.gov`, `www.kaggle.com`, `huggingface.co`, `github.com` and `release-assets.githubusercontent.com`. This list is expected, not tested; redirects may add more.
+Steps 3 onward need real photos and weights. The cloud build environment refused these hosts on 2026-12-29, so either Travis runs the commands on his laptop or allows: `api.inaturalist.org`, `inaturalist-open-data.s3.amazonaws.com`, `storage.googleapis.com`, `lilawildlife.blob.core.windows.net`, `www.sciencebase.gov`, `code.usgs.gov`, `www.kaggle.com`, `huggingface.co`, `github.com` and `release-assets.githubusercontent.com`. This list is expected, not tested; redirects may add more. On 2027-01-01 `api.inaturalist.org` answered from the cloud environment and `inaturalist-open-data.s3.amazonaws.com` was refused.
