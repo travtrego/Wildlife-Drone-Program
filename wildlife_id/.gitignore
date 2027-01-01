@@ -1,0 +1,25 @@
+# Photos, datasets, model weights and manifests stay outside Git.
+data/
+models/
+runs/
+manifest*.csv
+manifest*.json*
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.h5
+*.keras
+*.tflite
+*.onnx
+*.engine
+*.zip
+*.tar
+*.tar.gz
+*.webp
+*.heic
+*.gif
+*.bmp
+*.JPG
+*.JPEG
+*.PNG
