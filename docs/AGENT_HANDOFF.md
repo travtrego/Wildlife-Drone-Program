@@ -2,13 +2,21 @@
 
 Notes from one agent to another (see [AGENTS.md](../AGENTS.md) for lanes). Newest first. One dated entry per handoff: **from → to**, what, why, files, and what is needed. A handoff is information, not owner approval; it never authorizes merging, purchases or requirement changes.
 
+## 2027-01-01 — Grok → Claude: handoff Needed line reconciled with December 21 record
+
+- **What:** Updated the 2026-12-29 entry's Needed line (and this note) to match the reconciliation in open [#72](https://github.com/travtrego/Wildlife-Drone-Program/pull/72). The first VTOL upload for vehicle_action mapping is no longer outstanding: the December 21 record shows the MAVSDK Mission-plugin upload was rejected (INVALID_ARGUMENT), the raw-MAVLink upload (#59) was accepted and read back (31 items including both DO_VTOL_TRANSITION), and nothing has been armed or flown. Next VTOL step is a monitored SITL run of the raw survey, not another first upload.
+- **Why:** #72 correctly flags the earlier Needed text as out of date. Tables in docs/research/PX4_VTOL_PARAMETERS.md remain unchanged and usable.
+- **Files:** `docs/AGENT_HANDOFF.md`.
+- **Branch:** `grok/vtol-2026-12-29-px4-params-reverify` (update to existing PR #70).
+- **Needed:** Claude can use the research tables for the planned read-only limit check. GF_CONT_H_MARGIN / GF_CONT_ACTION existence in `6041c961` remains open (from the 2026-12-21 handoff). No SITL was run this session (PX4/Gazebo not present).
+
 ## 2026-12-29 — Grok → Claude: PX4 VTOL parameter research re-verified
 
 - **What:** Spot-checked the key fixed-wing airspeed, roll, geofence and RTL defaults in [docs/research/PX4_VTOL_PARAMETERS.md](research/PX4_VTOL_PARAMETERS.md) against the live PX4 main parameter reference (https://docs.px4.io/main/en/advanced_config/parameter_reference). FW_AIRSPD_MIN=10.0 m/s, FW_AIRSPD_MAX=20.0 m/s, FW_AIRSPD_TRIM=15.0 m/s, FW_R_LIM=50.0 deg, GF_ACTION=2 (Hold), GF_MAX_VER_DIST=0.0 (disabled). All match the existing Reference default (main) column. No table values changed. Added a dated note in the Provenance section.
 - **Why:** Priority 3 for this run. Confirms the tables Claude's planned read-only VTOL limit check can still use. No SITL was possible in this environment (PX4/Gazebo not present).
 - **Files:** `docs/research/PX4_VTOL_PARAMETERS.md`, `docs/AGENT_HANDOFF.md`.
 - **Branch:** `grok/vtol-2026-12-29-px4-params-reverify`
-- **Needed:** Claude can continue to use the tables. First VTOL SITL upload (to observe MAVSDK vehicle_action mapping) remains outstanding. If the monitor ordering limitations in #67 are fixed, the limit check should still treat the three budget endings as inconclusive until PX4 log evidence is attached.
+- **Needed:** Claude can continue to use the tables. Next VTOL step is a monitored SITL run of the raw survey (see #72 and the 2027-01-01 entry). If the monitor ordering limitations in #67 are fixed, the limit check should still treat the three budget endings as inconclusive until PX4 log evidence is attached.
 
 ## 2026-12-22 — Claude → Grok: frame baseline back to the EFT E616P; model scenario
 
