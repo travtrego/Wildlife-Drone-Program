@@ -1,0 +1,19 @@
+id,common_name,scientific_name,priority,dfne_label,ri_presence,note
+coyote,Coyote,Canis latrans,A,Coyote,cited,Main target; confused with dog and fox
+red_fox,Red fox,Vulpes vulpes,A,Red fox,cited_group,"Source says fox, not which species"
+gray_fox,Gray fox,Urocyon cinereoargenteus,A,Gray fox,cited_group,"Source says fox, not which species"
+domestic_dog,Domestic dog,Canis familiaris,A,Domestic dog,assumed,Pet
+domestic_cat,Domestic cat,Felis catus,A,Domestic cat,assumed,Pet or free-roaming
+white_tailed_deer,White-tailed deer,Odocoileus virginianus,B,White-tailed deer,cited,
+raccoon,Raccoon,Procyon lotor,B,Raccoon,cited,
+striped_skunk,Striped skunk,Mephitis mephitis,B,Skunk,cited,
+virginia_opossum,Virginia opossum,Didelphis virginiana,B,Opossum,cited,
+fisher,Fisher,Pekania pennanti,B,Fisher,cited,
+bobcat,Bobcat,Lynx rufus,B,Bobcat,assumed,Confused with domestic cat
+cottontail,Cottontail rabbit,Sylvilagus spp.,B,,cited,Eastern and New England cottontail not separated from photos
+wild_turkey,Wild turkey,Meleagris gallopavo,B,Wild turkey,assumed,
+gray_squirrel,Eastern gray squirrel,Sciurus carolinensis,B,Gray squirrel,cited,
+red_squirrel,American red squirrel,Tamiasciurus hudsonicus,C,Red squirrel,assumed,
+eastern_chipmunk,Eastern chipmunk,Tamias striatus,C,,assumed,
+woodchuck,Woodchuck,Marmota monax,C,,assumed,
+black_bear,American black bear,Ursus americanus,C,Black bear,cited,
