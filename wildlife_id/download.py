@@ -217,10 +217,9 @@ def download_species(
             if checksum in seen_checksums:
                 counts["duplicate"] += 1
                 continue
-            user = observation.get("user") or {}
-            credit = user.get("name") or user.get("login")
-            if not credit and photo["license_code"] != "cc0":
-                counts["no_credit_name"] += 1
+            attribution = (photo.get("attribution") or "").strip()
+            if not attribution:
+                counts["no_attribution"] += 1
                 continue
             observed_at = observation.get("time_observed_at")
             dataset.add(
@@ -239,7 +238,7 @@ def download_species(
                     "source_photo_id": photo["id"],
                     "source_url": url,
                     "observation_id": observation["id"],
-                    "credit_name": credit or "unknown",
+                    "attribution": attribution,
                     "permissions": manifest.permissions(photo["license_code"]),
                     "terms_checked": terms_checked,
                     "sha256": checksum,

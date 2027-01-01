@@ -66,13 +66,10 @@ def shared_record(restricted: dict) -> dict:
 
 
 def credit_line(restricted: dict) -> str:
-    """Credit for a shown or published image. The link is the photo file, not the
-    observation page, because that page shows where the photo was taken."""
-    name = restricted["credit_name"]
-    if restricted["license"] == "cc0":
-        return f"{name}, no rights reserved (CC0) {restricted['source_url']}"
-    licence = PERMITTED_LICENSES[restricted["license"]]
-    return f"(c) {name}, some rights reserved ({licence}) {restricted['source_url']}"
+    """Credit for a shown or published image, using the photo's own attribution text
+    (the photographer is not always the account that posted the observation). The link
+    is the photo file, not the observation page, which shows where it was taken."""
+    return f"{restricted['attribution']} {restricted['source_url']}"
 
 
 class Dataset:

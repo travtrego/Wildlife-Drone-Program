@@ -39,6 +39,7 @@ def observation(number: int, license_code: str | None = "cc-by", **extra) -> dic
             {
                 "id": 900 + number,
                 "license_code": license_code,
+                "attribution": "(c) Pat Photographer, some rights reserved (CC BY)",
                 "url": f"{MEDIA}/{number}/square.jpg",
             }
         ],
@@ -125,14 +126,33 @@ def test_shared_record_cannot_point_back_to_the_source(tmp_path) -> None:
     run(dataset, [observation(777123)])
     dataset.write_shared()
     text = dataset.shared.read_text()
-    for secret in ("777123", "http", "somebody", "Some Body", "Portsmouth", "41.6", "2026-03"):
+    for secret in (
+        "777123",
+        "http",
+        "somebody",
+        "Some Body",
+        "Photographer",
+        "Portsmouth",
+        "41.6",
+        "2026-03",
+    ):
         assert secret not in text
     shared = json.loads(text)
     assert set(shared) == set(manifest.SHARED_FIELDS)
     assert shared["day_night"] == "night" and shared["overlap"] == "unknown"
     restricted = dataset.provenance.read_text()
     assert "Portsmouth" not in restricted and "41.6" not in restricted
-    assert "(c) Some Body, some rights reserved (CC BY)" in manifest.credit_line(dataset.records[0])
+    # The credit is the photo's own attribution, not the observation's uploader.
+    assert manifest.credit_line(dataset.records[0]) == (
+        f"(c) Pat Photographer, some rights reserved (CC BY) {MEDIA}/777123/large.jpg"
+    )
+    assert "Some Body" not in restricted
+
+
+def test_photo_without_attribution_is_not_saved(tmp_path) -> None:
+    bare = observation(1)
+    del bare["photos"][0]["attribution"]
+    assert run(manifest.Dataset(tmp_path), [bare])["no_attribution"] == 1
 
 
 def test_second_run_adds_no_duplicates_and_keeps_the_limit(tmp_path) -> None:
