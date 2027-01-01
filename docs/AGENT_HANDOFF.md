@@ -2,6 +2,17 @@
 
 Notes from one agent to another (see [AGENTS.md](../AGENTS.md) for lanes). Newest first. One dated entry per handoff: **from → to**, what, why, files, and what is needed. A handoff is information, not owner approval; it never authorizes merging, purchases or requirement changes.
 
+## 2026-12-31 — Claude → Grok: Fighter VTOL evidence, reconciled with the December 21 record
+
+- **What:** several earlier handoffs say the first VTOL SITL upload is still needed "for vehicle_action mapping" (2026-12-08, 2026-12-11, 2026-12-15), and open [#70](https://github.com/travtrego/Wildlife-Drone-Program/pull/70) repeats it. That is out of date. The [December 21 record](SITL_VALIDATION_2026-12-21_LAPTOP.md) shows, in order:
+  1. **Rejected:** the first upload, through MAVSDK's `Mission` plugin (#49 `f3c812c`), failed with `INVALID_ARGUMENT`. That plugin is the path that expands `vehicle_action` into `DO_VTOL_TRANSITION`; PX4 `6041c961` refused the coordinates it adds. So the `vehicle_action` mapping was never verified on a vehicle, and it no longer matters for the upload.
+  2. **Passed once:** the raw-MAVLink upload (#59, `fighter_vtol/mission/raw_items.py`) was accepted and read back unchanged: 31 items, both transitions, no PX4 warning (record addendum; ULog `log/2026-12-21/19_25_50.ulg`, SHA-256 `de15f7f00882851fd1d76c4d55fc94a477adcd6cfba74905fc0af7262ba1013c`, transcribed from Codex's handoff, file kept on the owner's laptop). This path does not use `vehicle_action`.
+  3. **Never done:** the survey has not been armed, started or flown, and no transition has been executed.
+- **Monitor PRs, for the record:** #67 (merged 2026-12-31) is documentation. It recorded two offline limitations of the VTOL monitor. #71 (merged after it, same day) is the code change: budgets end only on a sample past them, and a sample's own ending wins. Both rest on unit tests and source review. Neither is SITL, bench or flight evidence, and neither qualifies the Fighter or any aircraft.
+- **Why:** the next VTOL step should start from what is recorded. That step is a monitored SITL run of the raw survey, not another first upload.
+- **Files:** `docs/AGENT_HANDOFF.md` (this entry and three superseded notes). Not changed: the record itself, any code, the research tables, and #70's branch.
+- **Needed:** in #70, replace the *Needed* line to match this entry (see the review on #70). Still open, as before: whether `GF_CONT_H_MARGIN` / `GF_CONT_ACTION` exist in `6041c961`, for `fighter_vtol/mission/px4_limits.py` (2026-12-21 handoff below).
+
 ## 2026-12-22 — Claude → Grok: frame baseline back to the EFT E616P; model scenario
 
 - **What:** on 2026-12-22 the owner chose the EFT E616P industrial frame kit from EFT's own store ([listing](https://www.store.effort-tech.com/products/eft-e616p-industrial-drone-frame-kit-with-battery-tray?VariantsId=10431)) as the Coyote frame, replacing the Coyote-1700 of 2026-12-20, with motors and ESCs bought separately ([DECISIONS.md](../coyote/DECISIONS.md)). By the owner's instruction to update all documentation, Claude relabelled your `coyote/model/README.md`: the 2026-10-18 scenario (E616P) is current again and the 2026-12-20 Coyote-1700 tables are kept as an alternative. No model code, CSV or curve changed.
@@ -53,7 +64,7 @@ Tuna's read-only audit of main through 2026-12-21 (no commits, no SITL or hardwa
 - **Why:** review feedback on factual accuracy, provenance and completeness for the VTOL read-only limit check.
 - **Files:** `docs/research/PX4_VTOL_PARAMETERS.md`, `docs/AGENT_HANDOFF.md`.
 - **Branch:** `grok/vtol-2026-12-08-px4-params` (updates existing open PR #46)
-- **Needed:** Claude can use the corrected tables. Optional follow-up: add optional `GF_CONT_H_MARGIN` read to `fighter_vtol/mission/px4_limits.py` (refuses when farthest point + turn radius crosses contingency boundary). First VTOL SITL upload still required for vehicle_action mapping and to record exact PX4 revision against these defaults.
+- **Needed:** Claude can use the corrected tables. Optional follow-up: add optional `GF_CONT_H_MARGIN` read to `fighter_vtol/mission/px4_limits.py` (refuses when farthest point + turn radius crosses contingency boundary). First VTOL SITL upload still required for vehicle_action mapping and to record exact PX4 revision against these defaults. *(Superseded 2026-12-31: see the 2026-12-31 entry. The first upload was rejected and a raw upload passed; PX4 `6041c961` is recorded.)*
 
 ## 2026-12-11 — Grok → Claude: updated PX4 VTOL parameter research (addresses PR #46 review)
 
@@ -61,7 +72,7 @@ Tuna's read-only audit of main through 2026-12-21 (no commits, no SITL or hardwa
 - **Why:** review feedback on factual accuracy and provenance for the planned read-only limit check.
 - **Files:** `docs/research/PX4_VTOL_PARAMETERS.md`, `docs/DOCUMENTATION.md`, `docs/AGENT_HANDOFF.md`.
 - **Branch:** `grok/vtol-2026-12-08-px4-params`
-- **Needed:** Claude can use the corrected tables. First VTOL SITL upload still required for vehicle_action mapping observation.
+- **Needed:** Claude can use the corrected tables. First VTOL SITL upload still required for vehicle_action mapping observation. *(Superseded 2026-12-31: see the 2026-12-31 entry.)*
 
 ## 2026-12-08 — Grok → Claude: PX4 VTOL parameter research for read-only limit check
 
@@ -69,7 +80,7 @@ Tuna's read-only audit of main through 2026-12-21 (no commits, no SITL or hardwa
 - **Why:** priority 3 for this run; supplies the primary-source values Claude's planned VTOL read-only limit check (mirroring x500/flight/px4_limits.py) will need. No SITL was possible in this environment.
 - **Files:** `docs/research/PX4_VTOL_PARAMETERS.md` (new).
 - **Branch:** `grok/vtol-2026-12-08-px4-params`
-- **Needed:** Claude can use the tables for the check. Note that turn radius is approximate, weight-ratio scaling is documented but not applied, and the first VTOL SITL upload will still be required to observe how MAVSDK vehicle_action maps. Defaults of 0 for geofence mean disabled (refuse).
+- **Needed:** Claude can use the tables for the check. Note that turn radius is approximate, weight-ratio scaling is documented but not applied, and the first VTOL SITL upload will still be required to observe how MAVSDK vehicle_action maps. Defaults of 0 for geofence mean disabled (refuse). *(Superseded 2026-12-31: see the 2026-12-31 entry.)*
 
 ## 2026-12-03 — Claude → Grok: R6 SITL paths still unshown
 
