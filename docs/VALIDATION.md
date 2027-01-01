@@ -2,7 +2,7 @@
 
 This index separates source availability, automated checks, simulator runtime and physical-aircraft evidence.
 
-**Evidence classes used on this page** (reconciled 2026-12-31 against main `5beba29`):
+**Evidence classes used on this page** (reconciled 2026-12-31 against main `5beba29`; CI row updated 2027-01-01):
 - **Design decision:** an owner choice recorded in a decisions file or PR (frame, architecture, requirement). It says what is intended, not that it works.
 - **Unit tests / CI:** code checked with hand-written inputs or fakes on GitHub's runner. No PX4, Gazebo, MAVSDK runtime or aircraft.
 - **Source review:** reading the code, sometimes with scratch inputs. Findings are not runtime results.
@@ -14,7 +14,7 @@ A plan, a run sheet or a checklist that has not been run is none of these.
 | Record | Revision / location | What it establishes | Limit |
 |---|---|---|---|
 | Merged scaffold | [PR #5](https://github.com/travtrego/Wildlife-Drone-Program/pull/5), merge `2054580` | Initial configuration guards, smoke mission, six unit tests and CI | Code availability is not runtime or flight evidence |
-| Latest inspected main CI | [Run 52934187601](https://github.com/travtrego/Wildlife-Drone-Program/actions/runs/52934187601), `5beba29` (inspected 2026-12-31; previously run 50891942625 on `92ae3a0`, 2026-12-22) | Successful lint, compile and unit workflow | Workflow does not run PX4/Gazebo or MAVSDK runtime |
+| Latest inspected main CI | [Run 53113991312](https://github.com/travtrego/Wildlife-Drone-Program/actions/runs/53113991312), `9d28268` (inspected 2027-01-01; earlier: run 52934187601 on `5beba29`, 2026-12-31; run 50891942625 on `92ae3a0`, 2026-12-22) | Successful lint, compile and unit workflow | Workflow does not run PX4/Gazebo or MAVSDK runtime |
 | Recorded SITL validation | [Immutable September 3 report](https://github.com/travtrego/Wildlife-Drone-Program/blob/2cb5102ae6bbae4c927ae33f87a21d0abc249a27/docs/SITL_VALIDATION_2026-09-03.md) | Three successful headless X500 runs; commands, versions, warnings and ULog checksums | Existing prerequisites/PX4 build on one laptop |
 | Validated branch CI | [Run 33792886591](https://github.com/travtrego/Wildlife-Drone-Program/actions/runs/33792886591), `2cb5102` | Successful lint, compile and 13 tests | Separate from live SITL evidence; PR #6 merged October 18 as `56872a8` |
 | X500 waypoint mission SITL | [November 1 record](SITL_VALIDATION_2026-11-01.md), `7ef6c3d` | Upload/read-back and monitored waypoint mission (preflight gate, start, completion, RTL, landing) passed once in headless `gz_x500` | One nominal run on the same laptop; PX4 revision and ULog checksum not recorded; failure paths not exercised in SITL |

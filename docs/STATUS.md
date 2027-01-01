@@ -16,7 +16,7 @@ Last reconciled: X500 and Fighter rows **2026-12-31** against main `5beba29` (PR
 
 ## What the simulation result establishes
 
-The SITL records (September 3, November 1, November 8 and December 21) are simulation observations on one laptop and one cloud session, not hardware, real flight or a second fresh-machine reproduction. On December 21 the X500 Part A session left pilot takeover (A4), the PX4 low-battery reaction (A6) and the item stall (A9) unshown. The first VTOL upload was rejected, a raw upload/read-back then passed once, and nothing was armed or flown. The run-sheet revisions of 2026-12-28 are planned, not yet run. The X500 mission monitor keeps the two 2026-12-25 ordering limitations; only the Fighter monitor was changed (#71). See [validation evidence](VALIDATION.md) for each record's revision and limits.
+Evidence classes (design decision, unit tests / CI, source review, simulator observation, physical qualification) are defined in [validation evidence](VALIDATION.md). The SITL records (September 3, November 1, November 8 and December 21) are simulation observations on one laptop and one cloud session, not hardware, real flight or a second fresh-machine reproduction. On December 21 the X500 Part A session left pilot takeover (A4), the PX4 low-battery reaction (A6) and the item stall (A9) unshown. The first VTOL upload was rejected, a raw upload/read-back then passed once, and nothing was armed or flown. The run-sheet revisions of 2026-12-28 are planned, not yet run. The X500 mission monitor keeps the two 2026-12-25 ordering limitations; only the Fighter monitor was changed (#71). See [validation evidence](VALIDATION.md) for each record's revision and limits.
 
 ## Coyote decisions awaiting evidence or owner choice
 
