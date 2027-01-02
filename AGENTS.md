@@ -1,13 +1,15 @@
 # Agents working in this repository
 
-[CLAUDE.md](CLAUDE.md) is the rulebook for every agent (Claude, Grok or any other). Read it first and follow its reading order; this file only adds the multi-agent lanes.
+[CLAUDE.md](CLAUDE.md) is the rulebook for every agent (Claude or any other). Read it first and follow its reading order; this file only adds the multi-agent lanes.
+
+**Grok is retired** (owner, 2027-01-01). Claude is the only coding agent. Grok's VTOL parameter research (`docs/research/PX4_VTOL_PARAMETERS.md`) and its open 2026-12-21 handoff (`GF_CONT_H_MARGIN`) are Claude's. Its Coyote lane below is paused with Coyote and unassigned.
 
 ## Lanes (owner-confirmed 2026-12-03, Coyote work)
 
 | Agent | Owns | Branch prefix |
 |---|---|---|
-| Claude | `coyote/perception/`, `coyote/ground/`, docs consistency (`docs/STATUS.md`, `docs/VALIDATION.md`, READMEs), reviewing Grok's PRs | `claude/coyote-` |
-| Grok | `simulation/mavsdk/coyote_*`, remaining R6 SITL paths (RTL in the air, pilot takeover, link loss, QGC alert display), model data/research in `coyote/model/` (X8 G2 power curve, pack currents, G1 drawing sources) | `grok/coyote-` |
+| Claude | `coyote/perception/`, `coyote/ground/`, docs consistency (`docs/STATUS.md`, `docs/VALIDATION.md`, READMEs) | `claude/coyote-` |
+| ~~Grok~~ (retired 2027-01-01; unassigned, paused) | `simulation/mavsdk/coyote_*`, remaining R6 SITL paths (RTL in the air, pilot takeover, link loss, QGC alert display), model data/research in `coyote/model/` (X8 G2 power curve, pack currents, G1 drawing sources) | `grok/coyote-` |
 | Handoff only | `coyote/autonomy/delegation.py`, `action_gate.py`, `grant_transport.py` | — |
 
 Edit another lane or a handoff-only file only after a dated entry in [docs/AGENT_HANDOFF.md](docs/AGENT_HANDOFF.md) (or the PR body) says so.
